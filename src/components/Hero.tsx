@@ -102,7 +102,37 @@ export default function Hero({
             Or run the BA117 LHR → JFK example
           </button>
 
-          <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-cream/60">
+          <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-white/10 pt-4">
+            <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-cream/40">Built with</span>
+            <ul className="flex flex-wrap items-center gap-x-5 gap-y-2">
+              {[
+                { name: "Linq", href: "https://linqapp.com", logo: "/brand/partners/linq.png", round: true },
+                { name: "Nebius Token Factory", href: "https://dev.nebius.com/token-factory", logo: "/brand/partners/nebius.png", round: false },
+                { name: "Luxor Agent Cloud", href: "https://luxor.ai", logo: "/brand/partners/luxor.png", round: false },
+              ].map((item) => (
+                <li key={item.name}>
+                  <a
+                    href={item.href}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-2 text-sm font-semibold text-cream/70 opacity-85 transition hover:text-cream hover:opacity-100"
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={item.logo}
+                      alt=""
+                      width={20}
+                      height={20}
+                      className={`h-5 w-5 object-contain ${item.round ? "rounded-[5px]" : ""}`}
+                    />
+                    <span>{item.name}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-cream/60">
             <span className="inline-flex items-center gap-1.5">
               <ShieldCheck className="h-3.5 w-3.5 text-lime" />
               EU261 · UK261 · US DOT · FTC · FCBA
