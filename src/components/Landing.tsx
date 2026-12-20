@@ -1,5 +1,4 @@
 import {
-  ArrowRight,
   Cpu,
   FileText,
   MessageSquare,
@@ -81,7 +80,6 @@ export function RecoveryCards({ onQuickSample }: { onQuickSample: (s: SampleCase
                   className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-pine transition group-hover:gap-2.5"
                 >
                   {card.cta}
-                  <ArrowRight className="h-4 w-4" />
                 </button>
               </article>
             );

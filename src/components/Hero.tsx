@@ -1,5 +1,4 @@
 import {
-  ArrowRight,
   BadgeCheck,
   CheckCircle2,
   Cpu,
@@ -66,7 +65,6 @@ export default function Hero({
                   className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/5 px-5 py-3 text-sm font-semibold text-cream transition hover:bg-white/10"
                 >
                   Check my claim
-                  <ArrowRight className="h-4 w-4" />
                 </a>
               </>
             ) : (
@@ -76,7 +74,6 @@ export default function Hero({
                   className="inline-flex items-center gap-2.5 rounded-xl bg-lime px-5 py-3 text-sm font-semibold text-ink shadow-lg shadow-lime/10 transition hover:bg-lime/90"
                 >
                   Check my claim
-                  <ArrowRight className="h-4 w-4" />
                 </a>
                 <a
                   href="#how"
@@ -94,7 +91,6 @@ export default function Hero({
             className="mt-4 inline-flex items-center gap-1.5 text-xs font-medium text-cream/70 underline decoration-cream/30 underline-offset-4 transition hover:text-lime"
           >
             Or run the BA117 LHR → JFK example
-            <ArrowRight className="h-3 w-3" />
           </button>
 
           <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-cream/60">

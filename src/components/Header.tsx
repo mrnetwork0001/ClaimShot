@@ -1,4 +1,4 @@
-import { ArrowRight, MessageSquare, Scale } from "lucide-react";
+import { MessageSquare, Scale } from "lucide-react";
 
 export default function Header({ smsHref }: { smsHref: string }) {
   return (
@@ -41,7 +41,6 @@ export default function Header({ smsHref }: { smsHref: string }) {
           ) : (
             <>
               Check a claim
-              <ArrowRight className="h-4 w-4 text-lime" />
             </>
           )}
         </a>
