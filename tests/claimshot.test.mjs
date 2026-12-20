@@ -2,41 +2,49 @@ import assert from "node:assert/strict";
 import crypto from "node:crypto";
 import test from "node:test";
 
-// Lightweight self-contained verification of core ClaimShot invariants & HTTP endpoints
-// Note: We also verify TypeScript compilation via `npm run build`.
+// Offline checks of ClaimShot invariants. These mirror the server logic in
+// src/lib/linq.ts; tests/e2e.mjs exercises the real endpoints.
 
-test("Standard Webhooks HMAC-SHA256 signing & 300s replay guard math", () => {
-  const secretRaw = crypto.randomBytes(32);
-  const whsec = `whsec_${secretRaw.toString("base64")}`;
-  const webhookId = "msg_test_001";
-  const nowSec = Math.floor(Date.now() / 1000);
-  const body = JSON.stringify({ event_type: "message.received", data: { text: "BA117 LHR->JFK 4.5h delay" } });
+const redact = (input) =>
+  input
+    .replace(/\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi, "[redacted-email]")
+    .replace(/\+\d{1,3}[\s.-]?(?:\(?\d+\)?[\s.-]?){1,5}\d{2,}/g, "[redacted-phone]")
+    .replace(/(?:\(?\d{3}\)?[\s.-]?)\d{3}[\s.-]?\d{4}\b/g, "[redacted-phone]")
+    .replace(/\b0\d{2,4}[\s.-]?\d{3,4}[\s.-]?\d{3,4}\b/g, "[redacted-phone]");
 
-  const sign = (ts) => {
-    const key = Buffer.from(whsec.slice("whsec_".length), "base64");
-    const sig = crypto.createHmac("sha256", key).update(`${webhookId}.${ts}.${body}`).digest("base64");
-    return `v1,${sig}`;
-  };
-
-  const validSig = sign(nowSec);
-  assert.ok(validSig.startsWith("v1,"));
-  assert.ok(Math.abs(nowSec - nowSec) <= 300);
-
-  const staleTs = nowSec - 600;
-  assert.ok(Math.abs(nowSec - staleTs) > 300, "Stale timestamp must be outside 300s replay guard");
+test("Standard Webhooks signature verifies and rejects tampering", () => {
+  const key = crypto.randomBytes(32);
+  const id = "msg_test_001";
+  const ts = Math.floor(Date.now() / 1000);
+  const body = JSON.stringify({ event_type: "message.received", data: { parts: [{ type: "text", value: "START" }] } });
+  const sign = (b) => crypto.createHmac("sha256", key).update(`${id}.${ts}.${b}`).digest("base64");
+  assert.equal(sign(body), sign(body));
+  assert.notEqual(sign(body), sign(body.replace("START", "HELLO")));
+  assert.ok(Math.abs(ts - (ts - 600)) > 300, "a 10 minute old timestamp is outside the 300s replay window");
 });
 
-test("PII redaction masks phone numbers and email addresses", () => {
-  const redact = (input) =>
-    input
-      .replace(/\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi, "[redacted-email]")
-      .replace(/(?:\+?\d{1,3}[\s.-]?)?(?:\(?\d{3}\)?[\s.-]?)\d{3}[\s.-]?\d{4}\b/g, "[redacted-phone]");
+test("PII redaction masks phone numbers in common formats", () => {
+  const phones = [
+    "+39 352 226 0901",
+    "+44 7700 900123",
+    "+1 (415) 555-0199",
+    "07700 900123",
+    "415.555.0199",
+    "+33 6 12 34 56 78",
+    "020 7946 0958",
+    "+14158251922",
+  ];
+  for (const p of phones) {
+    const out = redact(`call me on ${p} please`);
+    assert.ok(out.includes("[redacted-phone]"), `${p} should be redacted`);
+    assert.ok(!/\d{4}/.test(out), `${p} leaked digits: ${out}`);
+  }
+});
 
-  const sample = "Contact me at +1 (415) 555-0199 or alice.smith@example.com about BA117";
-  const redacted = redact(sample);
-  assert.equal(redacted.includes("555-0199"), false);
-  assert.equal(redacted.includes("alice.smith@example.com"), false);
-  assert.ok(redacted.includes("BA117"));
+test("PII redaction masks emails and keeps claim facts readable", () => {
+  assert.equal(redact("mail jane.doe+claims@example.co.uk"), "mail [redacted-email]");
+  const facts = "Delta DL402 JFK to LAX delayed 4 hours, paid $510 on 2026-12-19, 5,540 km, EU261 €600";
+  assert.equal(redact(facts), facts);
 });
 
 test("HMAC-SHA256 hashed_person_id matches u_<24 hex> format", () => {

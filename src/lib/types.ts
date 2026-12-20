@@ -25,6 +25,15 @@ export interface ExtractedClaim {
   disputedAmountUsd?: number;
   currency?: "USD" | "EUR" | "GBP";
   claimantName?: string;
+  // Model-supplied hints used when an airport is not in the local table
+  originRegionHint?: "EU" | "UK" | "US" | "INTL";
+  destinationRegionHint?: "EU" | "UK" | "US" | "INTL";
+  distanceKmHint?: number;
+}
+
+export interface MissingInfo {
+  missing: string[];
+  question: string;
 }
 
 export interface LineItemBreakdown {
@@ -72,6 +81,9 @@ export interface NebiusTelemetry {
   tokensPerSec: number;
   promptTokens: number;
   completionTokens: number;
+  /** "model" when the facts came from the Nebius response, "fallback" when the local parser filled them */
+  extraction: "model" | "fallback";
+  finishReason?: string;
   note?: string;
 }
 

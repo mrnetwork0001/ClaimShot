@@ -71,7 +71,59 @@ function digestClaim(payload: Record<string, unknown>): string {
   return crypto.createHash("sha256").update(JSON.stringify(payload)).digest("hex").slice(0, 16);
 }
 
-export function evaluateClaim(claim: ExtractedClaim): StatutoryResult {
+const FLIGHT_PREFIX_CARRIERS: Record<string, string> = {
+  BA: "British Airways",
+  VS: "Virgin Atlantic",
+  U2: "easyJet",
+  EZY: "easyJet",
+  FR: "Ryanair",
+  LH: "Lufthansa",
+  AF: "Air France",
+  KL: "KLM",
+  IB: "Iberia",
+  EI: "Aer Lingus",
+  VY: "Vueling",
+  LX: "Swiss",
+  TP: "TAP",
+  SK: "SAS",
+  AY: "Finnair",
+  W6: "Wizz Air",
+  EW: "Eurowings",
+  AZ: "ITA Airways",
+  OS: "Austrian",
+  DL: "Delta",
+  UA: "United",
+  AA: "American Airlines",
+  WN: "Southwest",
+  B6: "JetBlue",
+  AS: "Alaska",
+};
+
+function carrierFromFlightNumber(ref: string): string | undefined {
+  const m = ref.toUpperCase().match(/^([A-Z]{3}|[A-Z0-9]{2})\d/);
+  if (!m) return undefined;
+  return FLIGHT_PREFIX_CARRIERS[m[1]] ?? FLIGHT_PREFIX_CARRIERS[m[1].slice(0, 2)];
+}
+
+function isEuUkCarrierName(carrier: string): boolean {
+  const c = carrier.toLowerCase();
+  return EU_UK_CARRIERS.some((k) => (k.length <= 3 ? new RegExp(`\\b${k}\\b`).test(c) : c.includes(k)));
+}
+
+/** Fills display gaps (carrier from flight number, reference placeholder). Idempotent. */
+export function normalizeClaim(input: ExtractedClaim): ExtractedClaim {
+  return {
+    ...input,
+    carrierOrMerchant:
+      input.carrierOrMerchant ||
+      (input.referenceNumber ? carrierFromFlightNumber(input.referenceNumber) : undefined) ||
+      "the carrier",
+    referenceNumber: input.referenceNumber || "(reference not provided)",
+  };
+}
+
+export function evaluateClaim(input: ExtractedClaim): StatutoryResult {
+  const claim = normalizeClaim(input);
   const incidentDate = /^\d{4}-\d{2}-\d{2}$/.test(claim.incidentDate)
     ? claim.incidentDate
     : new Date().toISOString().slice(0, 10);
@@ -81,17 +133,34 @@ export function evaluateClaim(claim: ExtractedClaim): StatutoryResult {
   if (claim.category === "flight") {
     const origin = getAirport(claim.originIata);
     const dest = getAirport(claim.destinationIata);
-    const distanceKm = haversineKm(claim.originIata, claim.destinationIata);
+    const originRegion = origin?.region ?? claim.originRegionHint;
+    const destRegion = dest?.region ?? claim.destinationRegionHint;
+    const distanceKm =
+      haversineKm(claim.originIata, claim.destinationIata) ??
+      (claim.distanceKmHint ? Math.round(claim.distanceKmHint) : undefined);
     const delayHours = Math.max(0, Number(claim.delayHours ?? 0));
-    const isEuUkCarrier = EU_UK_CARRIERS.some((k) => claim.carrierOrMerchant.toLowerCase().includes(k));
-    const ukApplies = origin?.region === "UK" || (dest?.region === "UK" && isEuUkCarrier);
-    const euApplies = origin?.region === "EU" || (dest?.region === "EU" && isEuUkCarrier);
+    const isEuUkCarrier = isEuUkCarrierName(claim.carrierOrMerchant);
+    // Departure airport decides first; arrivals are covered only on UK/EU carriers
+    const regime: "UK" | "EU" | null =
+      originRegion === "UK"
+        ? "UK"
+        : originRegion === "EU"
+          ? "EU"
+          : destRegion === "EU" && isEuUkCarrier
+            ? "EU"
+            : destRegion === "UK" && isEuUkCarrier
+              ? "UK"
+              : null;
+    const ukApplies = regime === "UK";
+    const euApplies = regime === "EU";
     const weatherOnly = claim.causeCategory === "weather_atc";
 
     // Baggage under Montreal Convention
     if (claim.flightIssue === "baggage") {
       const cap = 2000;
-      const requested = claim.disputedAmountUsd && claim.disputedAmountUsd > 0 ? Math.min(claim.disputedAmountUsd, cap) : 450;
+      const stated = claim.disputedAmountUsd ?? claim.declaredValueUsd;
+      const requested = stated && stated > 0 ? Math.min(stated, cap) : 0;
+      const requestedText = requested ? formatMoney(requested, "USD") : "my receipted losses (up to approx. $2,000)";
       const deadline = addDays(incidentDate, 21);
       const breakdown: LineItemBreakdown[] = [
         { label: "Montreal Convention Baggage Liability (Art. 17/19/22)", amount: requested, currency: "USD", basis: "Up to 1,519 SDR (~$2,000) for verified essential replacements or damage" },
@@ -108,7 +177,7 @@ export function evaluateClaim(claim: ExtractedClaim): StatutoryResult {
         ``,
         `Incident Summary: ${claim.summary}`,
         ``,
-        `Under the updated Montreal Convention liability limit (1,519 SDR / approx. $2,000), I request reimbursement of ${formatMoney(requested, "USD")} plus a full refund of any checked baggage fees paid.`,
+        `Under the updated Montreal Convention liability limit (1,519 SDR / approx. $2,000), I request reimbursement of ${requestedText} plus a full refund of any checked baggage fees paid.`,
         ``,
         `Please confirm receipt and issue payment to my original payment method within 14 calendar days.`,
         ``,
@@ -125,7 +194,7 @@ export function evaluateClaim(claim: ExtractedClaim): StatutoryResult {
         statuteCitation: "Montreal Convention Art. 19 & 22 (1,519 SDR cap); 14 CFR § 259.5",
         payoutAmount: requested,
         payoutCurrency: "USD",
-        payoutDisplay: formatMoney(requested, "USD"),
+        payoutDisplay: requested ? formatMoney(requested, "USD") : "Up to $2,000",
         secondaryRights: [
           "Mandatory refund of checked baggage fee if bag delayed >12h domestic or >15–30h international (US DOT)",
           "Reimbursement of reasonable interim essentials (toiletries, clothing) with receipts",
@@ -148,7 +217,7 @@ export function evaluateClaim(claim: ExtractedClaim): StatutoryResult {
           { day: "Day 14", title: "DOT / National Enforcement Filing", action: "File formal complaint at secure.dot.gov/air-travel-complaint citing 14 CFR Part 259." },
           { day: "Day 21", title: "Credit Card Trip-Delay / Baggage Benefit", action: "Claim secondary coverage through the credit card used to book the ticket." },
         ],
-        smsSummary: `ClaimShot: Eligible for ${formatMoney(requested, "USD")} under Montreal Convention (cap ~$2,000) + bag-fee refund. File by ${deadline}. Portal & PDF packet ready.`,
+        smsSummary: `ClaimShot: Claim ${requested ? formatMoney(requested, "USD") : "your receipted costs"} under Montreal Convention (cap ~$2,000) + bag-fee refund. File by ${deadline}. Portal & PDF packet ready.`,
         verificationDigest: digest,
       };
     }
@@ -161,7 +230,7 @@ export function evaluateClaim(claim: ExtractedClaim): StatutoryResult {
       if (delayHours >= 3 || claim.flightIssue === "cancellation" || claim.flightIssue === "denied_boarding") {
         if (dist <= 1500) {
           fixedAmount = ukApplies ? 220 : 250;
-        } else if (dist <= 3500 || (origin?.region === "EU" && dest?.region === "EU")) {
+        } else if (dist <= 3500 || (originRegion === "EU" && destRegion === "EU")) {
           fixedAmount = ukApplies ? 350 : 400;
         } else if (delayHours >= 3 && delayHours < 4 && claim.flightIssue === "delay") {
           fixedAmount = ukApplies ? 260 : 300; // Art. 7(2) 50% reduction for 3-4h >3500km
@@ -251,13 +320,78 @@ export function evaluateClaim(claim: ExtractedClaim): StatutoryResult {
       };
     }
 
+    // Neither EU261/UK261 nor a US route: no fixed statutory compensation scheme
+    if (originRegion !== "US" && destRegion !== "US") {
+      const deadline = addDays(incidentDate, 365 * 2);
+      const demandSubject = `Delay Damages Claim (Montreal Convention Art. 19) - ${claim.carrierOrMerchant} ${claim.referenceNumber}`;
+      const demandLetter = [
+        `Date: ${new Date().toISOString().slice(0, 10)}`,
+        `To: ${claim.carrierOrMerchant} Customer Relations`,
+        `Subject: ${demandSubject}`,
+        ``,
+        `Dear Customer Relations Team,`,
+        ``,
+        `I am claiming reimbursement of the documented costs caused by the disruption of flight ${claim.referenceNumber} on ${incidentDate}, under Article 19 of the Montreal Convention (carrier liability for damage occasioned by delay).`,
+        ``,
+        `Facts: ${claim.summary}`,
+        ``,
+        `Receipts for meals, accommodation and onward transport are attached. Please confirm reimbursement to my original payment method within 14 calendar days.`,
+        ``,
+        `Sincerely,`,
+        claimant,
+      ].join("\n");
+      return {
+        eligible: false,
+        strength: "DISPUTE_ONLY",
+        jurisdiction: "International (Montreal Convention)",
+        statuteTitle: "Montreal Convention Delay Damages",
+        statuteCitation: "Montreal Convention Art. 19 & 22 (proven damages, up to 5,346 SDR)",
+        payoutAmount: 0,
+        payoutCurrency: "USD",
+        payoutDisplay: "Proven costs only",
+        secondaryRights: [
+          "No fixed cash compensation applies to this route; claim your actual, receipted costs",
+          "Check the airline's conditions of carriage and your card's trip-delay cover",
+        ],
+        distanceKm,
+        filingDeadlineDate: deadline,
+        filingWindowLabel: "2 years (Montreal Convention Art. 35)",
+        portalName: portal.name,
+        portalUrl: portal.url,
+        breakdown: [
+          {
+            label: "Montreal Convention Art. 19 delay damages",
+            amount: 0,
+            currency: "USD",
+            basis: "Route is outside EU261, UK261 and US DOT scope; only documented losses are recoverable.",
+          },
+        ],
+        evidenceChecklist: ["Boarding pass and booking confirmation", "Receipts for meals, hotel and transport during the delay"],
+        demandSubject,
+        demandLetter,
+        escalationLadder: [
+          { day: "Day 1", title: "Send receipted claim", action: `Submit via ${portal.name} with receipts attached.` },
+          { day: "Day 21", title: "Card trip-delay benefit", action: "Claim through the card used to book if the airline refuses." },
+        ],
+        smsSummary: `ClaimShot: This route is outside EU261, UK261 and US DOT, so no fixed payout applies. You can still claim receipted costs under Montreal Convention Art. 19.`,
+        verificationDigest: digestClaim({ cat: "montreal_delay", ref: claim.referenceNumber, incidentDate }),
+      };
+    }
+
     // US DOT Automatic Cash Refund / Involuntary Denied Boarding
-    const ticketUsd = claim.ticketPriceUsd && claim.ticketPriceUsd > 0 ? claim.ticketPriceUsd : 420;
-    const isIntl = origin?.region !== dest?.region;
+    const ticketUsd = claim.ticketPriceUsd && claim.ticketPriceUsd > 0 ? claim.ticketPriceUsd : 0;
+    const isIntl = originRegion !== destRegion;
     const thresholdHours = isIntl ? 6 : 3;
     const isBumped = claim.flightIssue === "denied_boarding";
     const eligible = isBumped || claim.flightIssue === "cancellation" || delayHours >= thresholdHours;
-    const payoutAmount = isBumped ? Math.min(ticketUsd * 4, 1550) : eligible ? ticketUsd : 0;
+    const payoutAmount = isBumped ? (ticketUsd ? Math.min(ticketUsd * 4, 1550) : 1550) : eligible ? ticketUsd : 0;
+    const amountText = isBumped
+      ? ticketUsd
+        ? formatMoney(payoutAmount, "USD")
+        : "up to $1,550"
+      : ticketUsd
+        ? formatMoney(payoutAmount, "USD")
+        : "the full fare";
     const deadline = addDays(incidentDate, 180);
 
     const breakdown: LineItemBreakdown[] = [
@@ -279,7 +413,7 @@ export function evaluateClaim(claim: ExtractedClaim): StatutoryResult {
       ``,
       `Dear Refunds & Compliance Team,`,
       ``,
-      `Under the US Department of Transportation Final Rule on Refunds and Other Consumer Protections (14 CFR Part 259${isBumped ? " & Part 250" : ""}), I am requesting immediate cash reimbursement of ${formatMoney(payoutAmount, "USD")} for flight ${claim.referenceNumber} on ${incidentDate}.`,
+      `Under the US Department of Transportation Final Rule on Refunds and Other Consumer Protections (14 CFR Part 259${isBumped ? " & Part 250" : ""}), I am requesting immediate cash reimbursement of ${amountText} for flight ${claim.referenceNumber} on ${incidentDate}.`,
       ``,
       `Facts: ${claim.summary}`,
       ``,
@@ -300,7 +434,7 @@ export function evaluateClaim(claim: ExtractedClaim): StatutoryResult {
       statuteCitation: isBumped ? "14 CFR Part 250 (Oversales)" : "14 CFR Part 259 (2024 DOT Automatic Refund Final Rule)",
       payoutAmount,
       payoutCurrency: "USD",
-      payoutDisplay: eligible ? formatMoney(payoutAmount, "USD") : "$0 (Under DOT Threshold)",
+      payoutDisplay: eligible ? (payoutAmount ? formatMoney(payoutAmount, "USD") : isBumped ? "Up to $1,550" : "Full fare refund") : "$0 (Under DOT Threshold)",
       secondaryRights: [
         "Refund MUST be returned to original payment method within 7 business days (credit card)",
         "Check airline DOT Dashboard commitment for meal vouchers & hotel on controllable delays",
@@ -325,7 +459,7 @@ export function evaluateClaim(claim: ExtractedClaim): StatutoryResult {
         { day: "Day 14", title: "Credit Card Chargeback (Services Not Rendered)", action: "Dispute the charge with your card issuer attaching this PDF packet." },
       ],
       smsSummary: eligible
-        ? `ClaimShot: Eligible for ${formatMoney(payoutAmount, "USD")} under US DOT 14 CFR Part 259 (mandatory cash refund in 7 biz days-decline vouchers). PDF packet ready.`
+        ? `ClaimShot: Eligible for ${amountText} under US DOT 14 CFR Part ${isBumped ? "250" : "259"} (mandatory cash refund in 7 biz days-decline vouchers). PDF packet ready.`
         : `ClaimShot: ${delayHours}h delay is below US DOT's ${thresholdHours}h auto-refund threshold, but check airline meal/hotel commitments & card trip-delay coverage.`,
       verificationDigest: digest,
     };
@@ -333,8 +467,8 @@ export function evaluateClaim(claim: ExtractedClaim): StatutoryResult {
 
   if (claim.category === "package") {
     const carrierLower = claim.carrierOrMerchant.toLowerCase();
-    const declared = Math.max(0, Number(claim.declaredValueUsd ?? 100));
-    const shipping = Math.max(0, Number(claim.shippingCostUsd ?? 18));
+    const declared = Math.max(0, Number(claim.declaredValueUsd ?? 0));
+    const shipping = Math.max(0, Number(claim.shippingCostUsd ?? 0));
     const standardFloor = carrierLower.includes("usps") && claim.serviceLevel === "priority" ? 100 : 100;
     const isLateExpress = claim.packageIssue === "late_express";
     const payoutAmount = isLateExpress ? shipping : Math.min(declared, Math.max(standardFloor, declared > 100 ? standardFloor : declared)) + shipping;
@@ -407,7 +541,7 @@ export function evaluateClaim(claim: ExtractedClaim): StatutoryResult {
   }
 
   // Junk Fee / Billing Overcharge
-  const amount = Math.max(10, Number(claim.disputedAmountUsd ?? 95));
+  const amount = Math.max(0, Number(claim.disputedAmountUsd ?? 0));
   const currency = claim.currency ?? "USD";
   const deadline = addDays(incidentDate, 60);
   const breakdown: LineItemBreakdown[] = [

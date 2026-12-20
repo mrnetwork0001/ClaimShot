@@ -36,8 +36,9 @@ export async function runLuxorStatutoryVerification(
     ref: claim.referenceNumber,
     origin: claim.originIata ?? null,
     dest: claim.destinationIata ?? null,
-    originRegion: origin?.region ?? null,
-    destRegion: dest?.region ?? null,
+    originRegion: origin?.region ?? claim.originRegionHint ?? null,
+    destRegion: dest?.region ?? claim.destinationRegionHint ?? null,
+    distanceHint: claim.distanceKmHint ?? null,
     originCoords: origin ? [origin.lat, origin.lon] : null,
     destCoords: dest ? [dest.lat, dest.lon] : null,
     delayHours: claim.delayHours ?? 0,
@@ -69,24 +70,29 @@ def haversine(a, b):
     h = math.sin((lat2 - lat1) / 2) ** 2 + math.cos(lat1) * math.cos(lat2) * math.sin((lon2 - lon1) / 2) ** 2
     return 2 * r * math.asin(math.sqrt(h))
 
-EU_UK = {"british airways","ba","virgin atlantic","easyjet","ryanair","lufthansa","air france","klm","klm","iberia","aer lingus","vueling","swiss","tap","sas","finnair","ita airways","austrian","wizz","eurowings"}
+import re
+EU_UK = ["british airways","ba","virgin atlantic","easyjet","ryanair","lufthansa","air france","klm","iberia","aer lingus","vueling","swiss","tap","sas","finnair","ita airways","austrian","wizz","eurowings"]
+def eu_uk_name(c):
+    return any((re.search(r"\\b" + k + r"\\b", c) if len(k) <= 3 else k in c) for k in EU_UK)
 
 payout = 0.0
 currency = d["currency"]
-distance = haversine(d["originCoords"], d["destCoords"])
+distance = haversine(d["originCoords"], d["destCoords"]) if d["originCoords"] and d["destCoords"] else float(d.get("distanceHint") or 0)
 
 cat = d["category"]
 if cat == "flight":
     issue = d["flightIssue"] or "delay"
     if issue == "baggage":
-        req = d["feeAmount"] if d["feeAmount"] and d["feeAmount"] > 0 else 450
-        payout = min(req, 2000)
+        req = d["feeAmount"] or d["declaredValueUsd"] or 0
+        payout = min(req, 2000) if req > 0 else 0
         currency = "USD"
     else:
         carrier = (d["carrier"] or "").lower()
-        eu_uk_carrier = any(k in carrier for k in EU_UK)
-        uk = d["originRegion"] == "UK" or (d["destRegion"] == "UK" and eu_uk_carrier)
-        eu = d["originRegion"] == "EU" or (d["destRegion"] == "EU" and eu_uk_carrier)
+        eu_uk_carrier = eu_uk_name(carrier)
+        o_r, d_r = d["originRegion"], d["destRegion"]
+        regime = "UK" if o_r == "UK" else "EU" if o_r == "EU" else "EU" if (d_r == "EU" and eu_uk_carrier) else "UK" if (d_r == "UK" and eu_uk_carrier) else None
+        uk = regime == "UK"
+        eu = regime == "EU"
         weather = d["causeCategory"] == "weather_atc"
         hours = max(0.0, float(d["delayHours"] or 0))
         if eu or uk:
@@ -103,14 +109,17 @@ if cat == "flight":
                 else:
                     amount = 520 if uk else 600
             payout = 0 if weather else amount
+        elif d["originRegion"] != "US" and d["destRegion"] != "US":
+            currency = "USD"
+            payout = 0
         else:
             currency = "USD"
-            ticket = d["ticketPriceUsd"] if d["ticketPriceUsd"] and d["ticketPriceUsd"] > 0 else 420
+            ticket = d["ticketPriceUsd"] if d["ticketPriceUsd"] and d["ticketPriceUsd"] > 0 else 0
             intl = d["originRegion"] != d["destRegion"]
             threshold = 6 if intl else 3
             bumped = issue == "denied_boarding"
             eligible = bumped or issue == "cancellation" or hours >= threshold
-            payout = min(ticket * 4, 1550) if bumped else (ticket if eligible else 0)
+            payout = (min(ticket * 4, 1550) if ticket else 1550) if bumped else (ticket if eligible else 0)
 elif cat == "package":
     declared = max(0.0, float(d["declaredValueUsd"] or 0))
     shipping = max(0.0, float(d["shippingCostUsd"] or 0))
@@ -120,7 +129,7 @@ elif cat == "package":
         payout = min(declared, 100) + shipping
     currency = "USD"
 else:
-    payout = max(10.0, float(d["feeAmount"] or 95))
+    payout = max(0.0, float(d["feeAmount"] or 0))
 
 matches = abs(payout - float(d["expectedPayout"])) < 0.51
 body = {"category": cat, "payout": round(payout, 2), "currency": currency, "distanceKm": round(distance, 1), "deadline": d["deadline"], "matchesServer": matches}
@@ -179,7 +188,7 @@ print(json.dumps({"kernel": platform.platform(), "verified": matches, "computedP
       durationMs: Math.max(1, Date.now() - started),
       verifiedDigest: statutory.verificationDigest,
       stdoutPreview: `fallback_ok payout=${statutory.payoutDisplay} digest=${statutory.verificationDigest}`,
-      note: `Luxor microVM fallback (${msg}) — deterministic rules verified locally.`,
+      note: `Luxor microVM fallback (${msg}); deterministic rules verified locally.`,
     };
   } finally {
     if (closeSession) {

@@ -1,10 +1,43 @@
 import crypto from "node:crypto";
 import { hashPersonId, pingShipmasTelemetry, redactPii } from "./linq";
 import { runLuxorStatutoryVerification } from "./luxor";
-import { extractClaimWithNebius } from "./nebius";
-import { evaluateClaim } from "./statutory";
+import { assessCompleteness, extractClaimWithNebius } from "./nebius";
+import { evaluateClaim, normalizeClaim } from "./statutory";
 import { recordTurn, saveClaim } from "./store";
-import type { ClaimCategory, ClaimRecord } from "./types";
+import type { ClaimCategory, ClaimRecord, MissingInfo, NebiusTelemetry } from "./types";
+
+export type OperatorResult =
+  | { kind: "claim"; record: ClaimRecord }
+  | { kind: "needs_info"; info: MissingInfo; nebius: NebiusTelemetry; category?: ClaimCategory };
+
+function newCaseId(): string {
+  const day = new Date().toISOString().slice(2, 10).replace(/-/g, "");
+  return `CS-${day}-${crypto.randomBytes(4).toString("hex").toUpperCase()}`;
+}
+
+/** Records a redacted turn for the public mirror (no raw phone numbers or emails). */
+export async function logTurn(params: {
+  channel: "web" | "linq";
+  senderId?: string;
+  userText: string;
+  assistantText: string;
+  caseId?: string;
+  payoutDisplay?: string;
+  latencyMs: number;
+}): Promise<void> {
+  const id = params.caseId ? `turn-${params.caseId}` : `turn-${crypto.randomBytes(6).toString("hex")}`;
+  await recordTurn({
+    id,
+    timestamp: new Date().toISOString(),
+    channel: params.channel,
+    senderHash: hashPersonId(params.senderId || id),
+    userText: redactPii(params.userText.slice(0, 220)),
+    assistantText: redactPii(params.assistantText),
+    caseId: params.caseId,
+    payoutDisplay: params.payoutDisplay,
+    latencyMs: Math.max(1, params.latencyMs),
+  });
+}
 
 export async function runClaimOperator(params: {
   text: string;
@@ -13,9 +46,8 @@ export async function runClaimOperator(params: {
   channel: "web" | "linq";
   senderId?: string;
   claimantName?: string;
-}): Promise<ClaimRecord> {
+}): Promise<OperatorResult> {
   const started = Date.now();
-  const caseId = `CS-${new Date().toISOString().slice(2, 10).replace(/-/g, "")}-${crypto.randomBytes(2).toString("hex").toUpperCase()}`;
 
   // 1. Nebius Token Factory structured evidence extraction
   const { extracted, telemetry: nebius } = await extractClaimWithNebius({
@@ -24,21 +56,43 @@ export async function runClaimOperator(params: {
     hintCategory: params.hintCategory,
   });
 
-  if (params.claimantName?.trim()) {
-    extracted.claimantName = params.claimantName.trim();
+  // 2. Ask for missing facts instead of guessing
+  const missing = assessCompleteness(extracted);
+  if (missing || !extracted) {
+    const info = missing ?? {
+      missing: ["incident"],
+      question: "Tell me what happened with your flight, parcel or bill.",
+    };
+    await logTurn({
+      channel: params.channel,
+      senderId: params.senderId,
+      userText: params.text || "[image]",
+      assistantText: `ClaimShot: ${info.question}`,
+      latencyMs: Date.now() - started,
+    });
+    if (params.channel === "linq" && params.senderId) {
+      void pingShipmasTelemetry(hashPersonId(params.senderId), "linq");
+    }
+    return { kind: "needs_info", info, nebius, category: extracted?.category };
   }
 
-  // 2. Deterministic statutory entitlement & demand engine
-  const statutory = evaluateClaim(extracted);
+  const claim = normalizeClaim(extracted);
+  if (params.claimantName?.trim()) {
+    claim.claimantName = params.claimantName.trim();
+  }
 
-  // 3. Luxor Agent Cloud microVM verification
-  const luxor = await runLuxorStatutoryVerification(extracted, statutory);
+  // 3. Deterministic statutory entitlement & demand engine
+  const statutory = evaluateClaim(claim);
 
+  // 4. Luxor Agent Cloud microVM recomputes and verifies the payout
+  const luxor = await runLuxorStatutoryVerification(claim, statutory);
+
+  const caseId = newCaseId();
   const record: ClaimRecord = {
     caseId,
     createdAt: new Date().toISOString(),
     channel: params.channel,
-    extracted,
+    extracted: claim,
     statutory,
     nebius,
     luxor,
@@ -46,25 +100,22 @@ export async function runClaimOperator(params: {
 
   await saveClaim(record);
 
-  const senderHash = hashPersonId(params.senderId || `web-${caseId}`);
   const appUrl = (process.env.NEXT_PUBLIC_APP_URL || "").replace(/\/$/, "");
   const claimLink = appUrl ? ` ${appUrl}/claim/${caseId}` : "";
 
-  await recordTurn({
-    id: `turn-${caseId}`,
-    timestamp: record.createdAt,
+  await logTurn({
     channel: params.channel,
-    senderHash,
-    userText: redactPii(params.text.slice(0, 220)),
-    assistantText: redactPii(`${statutory.smsSummary}${claimLink}`),
+    senderId: params.senderId,
+    userText: params.text || "[image]",
+    assistantText: `${statutory.smsSummary}${claimLink}`,
     caseId,
     payoutDisplay: statutory.payoutDisplay,
-    latencyMs: Math.max(1, Date.now() - started),
+    latencyMs: Date.now() - started,
   });
 
-  if (params.channel === "linq") {
-    void pingShipmasTelemetry(senderHash, "linq");
+  if (params.channel === "linq" && params.senderId) {
+    void pingShipmasTelemetry(hashPersonId(params.senderId), "linq");
   }
 
-  return record;
+  return { kind: "claim", record };
 }

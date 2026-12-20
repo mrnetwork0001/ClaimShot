@@ -43,6 +43,7 @@ export interface WorkbenchProps {
   onClearImage: () => void;
   loading: boolean;
   error: string;
+  notice?: string;
   onAnalyze: () => void;
   onPickSample: (s: SampleCase) => void;
 }
@@ -60,6 +61,7 @@ export default function Workbench({
   onClearImage,
   loading,
   error,
+  notice,
   onAnalyze,
   onPickSample,
 }: WorkbenchProps) {
@@ -222,6 +224,12 @@ export default function Workbench({
                 </div>
               </div>
             </div>
+
+            {notice && !error && (
+              <div className="rounded-2xl border border-amber/40 bg-amber/10 px-4 py-3 text-sm font-medium text-ink">
+                {notice}
+              </div>
+            )}
 
             {error && (
               <div className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-medium text-red-800">

@@ -166,6 +166,33 @@ export async function isDuplicateWebhook(webhookId: string): Promise<boolean> {
   return false;
 }
 
+/* ------------------------------- rate limiting ------------------------------ */
+
+const memoryBuckets = new Map<string, { count: number; resetAt: number }>();
+
+/** Fixed-window counter. Returns true when the caller is still under the limit. */
+export async function allowRequest(key: string, limit: number, windowSeconds: number): Promise<boolean> {
+  const window = Math.floor(Date.now() / 1000 / windowSeconds);
+  const bucketKey = `claimshot:rl:${key}:${window}`;
+  const cfg = getRedisConfig();
+  if (cfg) {
+    const count = await redisCommand<number>(["INCR", bucketKey]);
+    if (typeof count === "number") {
+      if (count === 1) await redisCommand(["EXPIRE", bucketKey, windowSeconds]);
+      return count <= limit;
+    }
+  }
+  const now = Date.now();
+  const bucket = memoryBuckets.get(bucketKey);
+  if (!bucket || bucket.resetAt < now) {
+    memoryBuckets.set(bucketKey, { count: 1, resetAt: now + windowSeconds * 1000 });
+    if (memoryBuckets.size > 5000) memoryBuckets.clear();
+    return true;
+  }
+  bucket.count += 1;
+  return bucket.count <= limit;
+}
+
 /* ------------------------------- opt-in chats ------------------------------- */
 
 export async function markOptIn(chatId: string): Promise<void> {

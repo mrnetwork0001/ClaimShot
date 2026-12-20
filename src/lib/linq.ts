@@ -4,9 +4,16 @@ import crypto from "node:crypto";
  * Redacts phone numbers and email addresses before storing or exposing turns.
  */
 export function redactPii(input: string): string {
-  return input
-    .replace(/\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi, "[redacted-email]")
-    .replace(/(?:\+?\d{1,3}[\s.-]?)?(?:\(?\d{3}\)?[\s.-]?)\d{3}[\s.-]?\d{4}\b/g, "[redacted-phone]");
+  return (
+    input
+      .replace(/\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi, "[redacted-email]")
+      // International numbers written with a leading + (any grouping, e.g. +44 7700 900123, +33 6 12 34 56 78)
+      .replace(/\+\d{1,3}[\s.-]?(?:\(?\d+\)?[\s.-]?){1,5}\d{2,}/g, "[redacted-phone]")
+      // North American numbers: (415) 555-0199, 415.555.0199
+      .replace(/(?:\(?\d{3}\)?[\s.-]?)\d{3}[\s.-]?\d{4}\b/g, "[redacted-phone]")
+      // National numbers with a trunk 0: 07700 900123, 020 7946 0958
+      .replace(/\b0\d{2,4}[\s.-]?\d{3,4}[\s.-]?\d{3,4}\b/g, "[redacted-phone]")
+  );
 }
 
 /**

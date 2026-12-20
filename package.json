@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "test": "node --test tests/*.test.mjs"
+    "test": "node --test tests/claimshot.test.mjs",
+    "test:e2e": "node tests/e2e.mjs"
   },
   "dependencies": {
     "@luxorai/sandbox": "^1.12.3",

@@ -192,6 +192,10 @@ export default function ResultDossier({
               </span>
             </div>
             <div className="break-all font-mono text-xs text-ink">{nebius.model}</div>
+            <div className="text-[11px] text-ink/55">
+              {nebius.extraction === "model" ? "Facts read by the model" : "Facts read by the local parser"}
+              {nebius.promptTokens ? ` · ${nebius.promptTokens} in / ${nebius.completionTokens} out tokens` : ""}
+            </div>
             {nebius.note && <p className="text-[11px] leading-relaxed text-ink/50">{nebius.note}</p>}
           </div>
           <div className="shrink-0 space-y-0.5 text-right font-mono text-xs">

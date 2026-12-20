@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { sendLinqReply, verifyStandardWebhook } from "@/lib/linq";
-import { runClaimOperator } from "@/lib/operator";
+import { hashPersonId, pingShipmasTelemetry, sendLinqReply, verifyStandardWebhook } from "@/lib/linq";
+import { logTurn, runClaimOperator } from "@/lib/operator";
 import { isDuplicateWebhook, markOptIn } from "@/lib/store";
 
 /**
@@ -99,21 +99,31 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: true, ignored: "empty_message" });
   }
 
-  if (/^start$/i.test(trimmed)) {
+  if (/^(start|hi|hello|hey|help|menu)[.!?]*$/i.test(trimmed)) {
+    const started = Date.now();
     await markOptIn(chatId);
     const welcome =
-      "ClaimShot ready. Text your delayed flight (e.g. 'BA117 LHR->JFK 4.5h delay'), crushed package (UPS/FedEx/USPS + value), or surprise junk fee. I'll calculate your exact legal payout & build your PDF demand packet in <10s.";
+      "ClaimShot ready. Text your delayed flight (e.g. 'BA117 LHR to JFK landed 4.5h late'), a damaged or lost parcel (carrier + item value), or a surprise fee (merchant + amount). I'll work out the payout the rules require and send your PDF demand letter.";
     const dispatch = await sendLinqReply({ chatId, toPhone: data.from, text: welcome });
+    await logTurn({ channel: "linq", senderId, userText: trimmed, assistantText: welcome, latencyMs: Date.now() - started });
+    void pingShipmasTelemetry(hashPersonId(senderId), "linq");
     return NextResponse.json({ ok: true, optIn: true, reply: welcome, dispatch });
   }
 
-  const record = await runClaimOperator({
-    text: trimmed || "Attached evidence screenshot for consumer refund claim.",
+  const result = await runClaimOperator({
+    text: trimmed,
     imageDataUrl: imageUrl,
     channel: "linq",
     senderId,
   });
 
+  if (result.kind === "needs_info") {
+    const replyText = `ClaimShot: ${result.info.question}`;
+    const dispatch = await sendLinqReply({ chatId, toPhone: data.from, text: replyText });
+    return NextResponse.json({ ok: true, needsInfo: true, missing: result.info.missing, reply: replyText, dispatch });
+  }
+
+  const record = result.record;
   const appUrl = (process.env.NEXT_PUBLIC_APP_URL || "").replace(/\/$/, "");
   const linkSuffix = appUrl ? ` Full PDF packet: ${appUrl}/claim/${record.caseId}` : "";
   const replyText = `${record.statutory.smsSummary}${linkSuffix}`;

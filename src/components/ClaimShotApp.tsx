@@ -27,6 +27,7 @@ export default function ClaimShotApp({
   const [loading, setLoading] = useState<boolean>(false);
   const [pdfLoading, setPdfLoading] = useState<boolean>(false);
   const [error, setError] = useState<string>("");
+  const [notice, setNotice] = useState<string>("");
   const [record, setRecord] = useState<ClaimRecord | null>(null);
   const [turns, setTurns] = useState<RedactedTurn[]>([]);
   const [copiedLetter, setCopiedLetter] = useState<boolean>(false);
@@ -59,8 +60,8 @@ export default function ClaimShotApp({
       setError("Please attach an image file (screenshot or photo).");
       return;
     }
-    if (file.size > 4 * 1024 * 1024) {
-      setError("Please keep screenshot uploads under 4 MB.");
+    if (file.size > 3 * 1024 * 1024) {
+      setError("Please keep screenshot uploads under 3 MB.");
       return;
     }
     const reader = new FileReader();
@@ -87,6 +88,7 @@ export default function ClaimShotApp({
     }
     setLoading(true);
     setError("");
+    setNotice("");
     try {
       const res = await fetch("/api/brain", {
         method: "POST",
@@ -98,7 +100,19 @@ export default function ClaimShotApp({
           claimantName: claimantName.trim() || undefined,
         }),
       });
-      const data = (await res.json()) as { ok?: boolean; error?: string; record?: ClaimRecord };
+      const data = (await res.json()) as {
+        ok?: boolean;
+        error?: string;
+        record?: ClaimRecord;
+        needsInfo?: boolean;
+        reply?: string;
+      };
+      if (res.ok && data.ok && data.needsInfo) {
+        setRecord(null);
+        setNotice(data.reply || "Add a few more details and try again.");
+        void fetchTurns();
+        return;
+      }
       if (!res.ok || !data.ok || !data.record) {
         throw new Error(data.error || "Could not analyze this claim.");
       }
@@ -195,6 +209,7 @@ export default function ClaimShotApp({
             onClearImage={clearImage}
             loading={loading}
             error={error}
+          notice={notice}
             onAnalyze={() => void handleAnalyze()}
             onPickSample={handlePickSample}
           />

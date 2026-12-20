@@ -5,7 +5,7 @@ function sanitizePdfText(input: string): string {
   // Standard PDF WinAnsi fonts don't support arrows/special Unicode glyphs cleanly
   return input
     .replace(/→/g, "->")
-    .replace(/-/g, "--")
+    .replace(/\u2014/g, "-")
     .replace(/–/g, "-")
     .replace(/“|”/g, '"')
     .replace(/‘|’/g, "'")
@@ -194,22 +194,27 @@ export async function generateClaimPacketPdf(record: ClaimRecord): Promise<Uint8
   y -= 10;
   drawHeading("3. EVIDENCE CHECKLIST & ESCALATION LADDER");
   for (const check of record.statutory.evidenceChecklist) {
-    ensureSpace(14);
-    page.drawText(sanitizePdfText(`[ ] ${check}`), { x: margin + 6, y, size: 9, font: fontRegular, color: rgb(0.15, 0.19, 0.25) });
-    y -= 13;
+    wrapLines(`[ ] ${check}`, 96).forEach((line, idx) => {
+      ensureSpace(14);
+      page.drawText(line, { x: margin + 6 + (idx ? 14 : 0), y, size: 9, font: fontRegular, color: rgb(0.15, 0.19, 0.25) });
+      y -= 13;
+    });
   }
 
   y -= 6;
   for (const step of record.statutory.escalationLadder) {
-    ensureSpace(24);
-    page.drawText(sanitizePdfText(`${step.day} -- ${step.title}: ${step.action}`), {
-      x: margin + 6,
-      y,
-      size: 9,
-      font: fontBold,
-      color: rgb(0.1, 0.15, 0.22),
+    wrapLines(`${step.day} -- ${step.title}: ${step.action}`, 92).forEach((line, idx) => {
+      ensureSpace(14);
+      page.drawText(line, {
+        x: margin + 6 + (idx ? 14 : 0),
+        y,
+        size: 9,
+        font: idx ? fontRegular : fontBold,
+        color: rgb(0.1, 0.15, 0.22),
+      });
+      y -= 13;
     });
-    y -= 14;
+    y -= 2;
   }
 
   // Footer Verification Stamp
@@ -222,12 +227,13 @@ export async function generateClaimPacketPdf(record: ClaimRecord): Promise<Uint8
     color: rgb(0.82, 0.85, 0.89),
   });
   y -= 13;
-  page.drawText(
-    sanitizePdfText(
-      `Verification: Nebius (${record.nebius.model}, ${record.nebius.mode}, ${record.nebius.latencyMs}ms) | Luxor (${record.luxor.mode}, digest ${record.luxor.verifiedDigest})`
-    ),
-    { x: margin, y, size: 7.8, font: fontRegular, color: rgb(0.45, 0.5, 0.56) }
-  );
+  for (const line of wrapLines(
+    `Verification: Nebius (${record.nebius.model}, ${record.nebius.mode}, ${record.nebius.latencyMs}ms) | Luxor (${record.luxor.mode}, digest ${record.luxor.verifiedDigest})`,
+    120
+  )) {
+    page.drawText(line, { x: margin, y, size: 7.8, font: fontRegular, color: rgb(0.45, 0.5, 0.56) });
+    y -= 10;
+  }
 
   return pdfDoc.save();
 }
