@@ -9,6 +9,7 @@ import {
   Scale,
   ShieldCheck,
 } from "lucide-react";
+import { plainSummary } from "@/lib/plain";
 import { getClaim } from "@/lib/store";
 
 export default async function ShareableClaimPage({ params }: { params: Promise<{ caseId: string }> }) {
@@ -43,8 +44,9 @@ export default async function ShareableClaimPage({ params }: { params: Promise<{
               </span>
             </div>
             <div className="font-display text-4xl font-semibold tabular-nums tracking-tight sm:text-5xl">{statutory.payoutDisplay}</div>
-            <div className="text-sm text-cream/70">
-              {statutory.statuteTitle} · {statutory.jurisdiction}
+            <p className="max-w-2xl text-base leading-snug text-cream sm:text-lg">{plainSummary(record)}</p>
+            <div className="text-xs text-cream/55">
+              Legal basis: {statutory.statuteTitle} · {statutory.jurisdiction}
             </div>
             <div className="border-t border-white/10 pt-3 font-mono text-[11px] text-cream/50">
               Deadline: {statutory.filingDeadlineDate} · Luxor digest: {record.luxor.verifiedDigest}

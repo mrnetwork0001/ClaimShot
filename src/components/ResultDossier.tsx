@@ -13,6 +13,7 @@ import {
   ShieldCheck,
   Terminal,
 } from "lucide-react";
+import { plainSummary } from "@/lib/plain";
 import type { ClaimRecord } from "@/lib/types";
 
 function capitalize(value: string): string {
@@ -116,8 +117,14 @@ export default function ResultDossier({
               <div className="font-display text-4xl font-semibold tabular-nums tracking-tight text-cream sm:text-5xl">
                 {statutory.payoutDisplay}
               </div>
-              <p className="max-w-2xl text-sm text-cream/70">
-                <span className="font-semibold text-cream">{statutory.statuteTitle}</span> - {statutory.statuteCitation}
+              <p className="max-w-2xl text-base leading-snug text-cream sm:text-lg">
+                <span className="mr-2 rounded bg-lime/15 px-1.5 py-0.5 align-middle text-[10px] font-semibold uppercase tracking-wider text-lime">
+                  In plain words
+                </span>
+                {plainSummary(record)}
+              </p>
+              <p className="max-w-2xl text-xs text-cream/55">
+                Legal basis: <span className="text-cream/75">{statutory.statuteTitle}</span> - {statutory.statuteCitation}
               </p>
             </div>
 
@@ -137,7 +144,7 @@ export default function ResultDossier({
                 className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/15 bg-white/10 px-4 py-2.5 text-sm font-medium text-cream transition hover:bg-white/20"
               >
                 {copiedLetter ? <Check className="h-4 w-4 text-lime" /> : <Copy className="h-4 w-4" />}
-                {copiedLetter ? "Copied letter" : "Copy demand email"}
+                {copiedLetter ? "Copied letter" : "Copy claim email"}
               </button>
               <a
                 href={statutory.portalUrl}
@@ -240,7 +247,7 @@ export default function ResultDossier({
             <div className="flex items-center justify-between border-b border-ink/10 pb-3">
               <div className="flex items-center gap-2">
                 <FileText className="h-4 w-4 text-pine" />
-                <h3 className="text-sm font-semibold text-ink">Formal written demand letter</h3>
+                <h3 className="text-sm font-semibold text-ink">Your claim letter, ready to send</h3>
               </div>
               <button
                 type="button"
@@ -286,11 +293,11 @@ export default function ResultDossier({
           )}
         </div>
 
-        {/* Breakdown, checklist, escalation */}
+        {/* Breakdown, checklist, follow-up plan */}
         <div className="space-y-5 lg:col-span-5">
           <div className="rounded-3xl border border-ink/10 bg-paper p-5">
             <h3 className="text-[11px] font-semibold uppercase tracking-wider text-ink/50">
-              Statutory breakdown
+              How we got this amount
               {typeof statutory.distanceKm === "number" ? ` · ${statutory.distanceKm.toLocaleString()} km` : ""}
             </h3>
             <div className="mt-3 space-y-2.5">
@@ -336,7 +343,7 @@ export default function ResultDossier({
           <div className="rounded-3xl border border-ink/10 bg-paper p-5">
             <div className="flex items-center gap-2">
               <ShieldCheck className="h-4 w-4 text-pine" />
-              <h3 className="text-[11px] font-semibold uppercase tracking-wider text-ink/50">Escalation ladder</h3>
+              <h3 className="text-[11px] font-semibold uppercase tracking-wider text-ink/50">If they do not pay</h3>
             </div>
             <div className="mt-3 space-y-3">
               {statutory.escalationLadder.map((step, idx) => (

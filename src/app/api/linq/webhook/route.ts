@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { hashPersonId, pingShipmasTelemetry, sendLinqReply, verifyStandardWebhook } from "@/lib/linq";
 import { logTurn, runClaimOperator } from "@/lib/operator";
+import { plainSummary } from "@/lib/plain";
 import { isDuplicateWebhook, markOptIn } from "@/lib/store";
 
 /**
@@ -126,7 +127,7 @@ export async function POST(req: NextRequest) {
   const record = result.record;
   const appUrl = (process.env.NEXT_PUBLIC_APP_URL || "").replace(/\/$/, "");
   const linkSuffix = appUrl ? ` Full PDF packet: ${appUrl}/claim/${record.caseId}` : "";
-  const replyText = `${record.statutory.smsSummary}${linkSuffix}`;
+  const replyText = `ClaimShot: ${plainSummary(record)}${linkSuffix}`;
   const dispatch = await sendLinqReply({ chatId, toPhone: data.from, text: replyText });
 
   return NextResponse.json({

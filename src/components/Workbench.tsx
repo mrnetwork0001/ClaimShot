@@ -27,7 +27,7 @@ const CATEGORIES: Array<{ id: ClaimCategory; label: string; icon: typeof Plane }
 const PIPELINE_STEPS = [
   { label: "Extracting facts", detail: "Nebius Token Factory", icon: Cpu },
   { label: "Verifying statute", detail: "Luxor sandbox", icon: Terminal },
-  { label: "Compiling demand packet", detail: "PDF + escalation ladder", icon: FileText },
+  { label: "Compiling demand packet", detail: "PDF + follow-up plan", icon: FileText },
 ];
 
 export interface WorkbenchProps {

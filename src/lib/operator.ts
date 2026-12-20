@@ -1,6 +1,7 @@
 import crypto from "node:crypto";
 import { hashPersonId, pingShipmasTelemetry, redactPii } from "./linq";
 import { runLuxorStatutoryVerification } from "./luxor";
+import { plainSummary } from "./plain";
 import { assessCompleteness, extractClaimWithNebius } from "./nebius";
 import { evaluateClaim, normalizeClaim } from "./statutory";
 import { recordTurn, saveClaim } from "./store";
@@ -107,7 +108,7 @@ export async function runClaimOperator(params: {
     channel: params.channel,
     senderId: params.senderId,
     userText: params.text || "[image]",
-    assistantText: `${statutory.smsSummary}${claimLink}`,
+    assistantText: `ClaimShot: ${plainSummary(record)}${claimLink}`,
     caseId,
     payoutDisplay: statutory.payoutDisplay,
     latencyMs: Date.now() - started,

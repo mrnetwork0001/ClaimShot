@@ -114,8 +114,8 @@ const STEPS = [
     n: "03",
     icon: FileText,
     title: "Send the demand",
-    body: "Download the PDF demand packet, copy the letter, open the carrier's claim portal, and follow the Day 1 / 7 / 14 escalation ladder if they stall.",
-    tag: "PDF packet · Escalation ladder",
+    body: "Download the PDF demand packet, copy the letter, open the carrier's claim portal, and follow the Day 1 / 7 / 14 follow-up plan if they stall.",
+    tag: "PDF packet · Follow-up plan",
   },
 ];
 
@@ -127,7 +127,7 @@ export function HowItWorks({ phone }: { phone: string }) {
         <div className="mt-5 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div className="max-w-2xl">
             <h2 className="font-display text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
-              From screenshot to statutory demand in under 10 seconds.
+              From screenshot to a ready-to-send claim in under 10 seconds.
             </h2>
           </div>
           <div className="inline-flex items-center gap-2 self-start rounded-full border border-ink/10 bg-cream px-3 py-1.5 text-xs font-medium text-ink/70 sm:self-auto">

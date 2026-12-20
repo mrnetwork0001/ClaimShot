@@ -315,7 +315,7 @@ export function evaluateClaim(input: ExtractedClaim): StatutoryResult {
         demandSubject,
         demandLetter,
         escalationLadder: [
-          { day: "Day 1", title: "File Direct Statutory Demand", action: `Submit this PDF packet via ${portal.name}. Reject voucher offers.` },
+          { day: "Day 1", title: "Send your claim letter", action: `Submit this PDF packet via ${portal.name}. Reject voucher offers.` },
           { day: "Day 14", title: "Formal Deadlock Follow-Up", action: "Reply demanding written proof of extraordinary circumstances if denied." },
           { day: "Day 28", title: ukApplies ? "Escalate to AviationADR / CEDR" : "Escalate to National Enforcement Body", action: "Free binding ADR resolution with zero commission." },
         ],

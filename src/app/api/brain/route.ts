@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { runClaimOperator } from "@/lib/operator";
+import { plainSummary } from "@/lib/plain";
 import { allowRequest } from "@/lib/store";
 import type { ClaimCategory } from "@/lib/types";
 
@@ -66,7 +67,7 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({
       ok: true,
-      reply: result.record.statutory.smsSummary,
+      reply: `ClaimShot: ${plainSummary(result.record)}`,
       record: result.record,
     });
   } catch (err) {
