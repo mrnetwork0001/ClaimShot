@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { isPersistentStoreConfigured } from "@/lib/store";
 
 export async function GET() {
   return NextResponse.json({
@@ -9,10 +10,11 @@ export async function GET() {
     stack: {
       linqConfigured: Boolean(process.env.LINQ_WEBHOOK_SECRET && process.env.LINQ_API_TOKEN),
       linqLiveRepliesEnabled: process.env.LINQ_ENABLE_LIVE_REPLIES === "true",
-      linqPhoneE164: process.env.NEXT_PUBLIC_LINQ_PHONE_E164 || "+14155550199",
-      nebiusConfigured: Boolean(process.env.NEBIUS_API_KEY),
-      nebiusModel: process.env.NEBIUS_MODEL_ID || "meta-llama/Meta-Llama-3.1-70B-Instruct",
+      linqPhoneE164: process.env.NEXT_PUBLIC_LINQ_PHONE_E164 || "",
+      nebiusConfigured: Boolean(process.env.NEBIUS_API_KEY && process.env.NEBIUS_MODEL_ID),
+      nebiusModel: process.env.NEBIUS_MODEL_ID || "",
       luxorConfigured: Boolean(process.env.LUXOR_API_KEY),
+      persistentStore: isPersistentStoreConfigured(),
     },
   });
 }
