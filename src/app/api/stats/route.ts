@@ -13,11 +13,12 @@ function percentiles(values: number[]) {
   return { n: v.length, median: at(50), p90: at(90), slowest: v[v.length - 1] };
 }
 
-function summarise(turns: RedactedTurn[]) {
+function summarise(turns: RedactedTurn[], countSenders: boolean) {
   const claims = turns.filter((t) => t.caseId);
   return {
     turns: turns.length,
-    distinctSenders: new Set(turns.map((t) => t.senderHash)).size,
+    // Web turns carry a random id per request, so senders are only countable on iMessage.
+    ...(countSenders ? { distinctSenders: new Set(turns.map((t) => t.senderHash)).size } : {}),
     claimsIssued: claims.length,
     otherReplies: turns.length - claims.length,
     serverLatencyMs: percentiles(turns.map((t) => t.latencyMs)),
@@ -33,7 +34,7 @@ export async function GET() {
     readAt: new Date().toISOString(),
     scope: "Latest 50 turns (capped list), both channels, including the team's own tests. Counts are a floor.",
     window: { oldest: stamps[0] ?? null, newest: stamps[stamps.length - 1] ?? null },
-    linq: summarise(turns.filter((t) => t.channel === "linq")),
-    web: summarise(turns.filter((t) => t.channel === "web")),
+    linq: summarise(turns.filter((t) => t.channel === "linq"), true),
+    web: summarise(turns.filter((t) => t.channel === "web"), false),
   });
 }

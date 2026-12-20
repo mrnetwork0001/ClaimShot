@@ -14,7 +14,9 @@ const getJson = async (path, init) => {
   const res = await fetch(BASE + path, init);
   return { status: res.status, body: await res.json().catch(() => null) };
 };
-const PII = /\+?\d[\d\s().-]{8,}\d|[\w.+-]+@[\w-]+\.[a-z]{2,}/i;
+// Phone shapes (international "+..." or North American 3-3-4) and email addresses.
+// Dates such as 2026-12-19 must not count as phone numbers.
+const PII = /\+\d[\d\s().-]{6,}\d|\(?\b\d{3}\)?[\s.-]\d{3}[\s.-]\d{4}\b|[\w.+-]+@[\w-]+\.[a-z]{2,}/i;
 
 // Companion page: open, one-tap iMessage START button
 const home = await fetch(BASE + "/");
