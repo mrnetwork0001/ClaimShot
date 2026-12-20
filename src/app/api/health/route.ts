@@ -15,6 +15,8 @@ export async function GET() {
       nebiusModel: process.env.NEBIUS_MODEL_ID || "",
       luxorConfigured: Boolean(process.env.LUXOR_API_KEY),
       persistentStore: isPersistentStoreConfigured(),
+      shipmasTelemetry: Boolean(process.env.SHIPMAS_TELEMETRY_KEY),
+      shipmasProjectId: process.env.SHIPMAS_PROJECT_ID || "claimshot",
     },
   });
 }

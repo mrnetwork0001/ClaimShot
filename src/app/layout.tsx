@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Script from "next/script";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -16,7 +17,15 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body className="min-h-screen antialiased">{children}</body>
+      <body className="min-h-screen antialiased">
+        {children}
+        {/* Merry Shipmas visit counter: random per-browser id, no personal data */}
+        <Script
+          src="https://app.merryshipmas.com/u.js"
+          data-project={process.env.NEXT_PUBLIC_SHIPMAS_PROJECT_ID || "claimshot"}
+          strategy="afterInteractive"
+        />
+      </body>
     </html>
   );
 }

@@ -127,25 +127,28 @@ export async function sendLinqReply(params: {
 /**
  * Optional server-side Merry Shipmas telemetry ping (hashed_person_id only, zero PII).
  */
-export async function pingShipmasTelemetry(hashedPersonId: string, channel: "linq" | "web"): Promise<void> {
+export async function pingShipmasTelemetry(
+  hashedPersonId: string,
+  channel: "linq" | "web"
+): Promise<{ sent: boolean; status?: number }> {
   const url = process.env.SHIPMAS_TELEMETRY_URL?.trim() || "https://app.merryshipmas.com/api/v1/public/users";
   const key = process.env.SHIPMAS_TELEMETRY_KEY?.trim();
-  const projectId = process.env.SHIPMAS_PROJECT_ID?.trim();
-  if (!key || !projectId) return;
+  const projectId = process.env.SHIPMAS_PROJECT_ID?.trim() || "claimshot";
+  if (!key) return { sent: false };
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 2500);
   try {
-    await fetch(url, {
+    const res = await fetch(url, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "X-MS-Ingest-Key": key,
-      },
-      body: JSON.stringify({
-        project_id: projectId,
-        channel,
-        hashed_person_id: hashedPersonId,
-      }),
+      headers: { "Content-Type": "application/json", "X-MS-Ingest-Key": key },
+      body: JSON.stringify({ project_id: projectId, channel, hashed_person_id: hashedPersonId }),
+      signal: controller.signal,
     });
+    if (!res.ok) console.warn(`[telemetry] ingest returned HTTP ${res.status}`);
+    return { sent: res.ok, status: res.status };
   } catch {
-    // Non-blocking telemetry
+    return { sent: false }; // never blocks a reply
+  } finally {
+    clearTimeout(timer);
   }
 }

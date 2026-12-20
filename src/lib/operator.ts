@@ -71,7 +71,7 @@ export async function runClaimOperator(params: {
       latencyMs: Date.now() - started,
     });
     if (params.channel === "linq" && params.senderId) {
-      void pingShipmasTelemetry(hashPersonId(params.senderId), "linq");
+      await pingShipmasTelemetry(hashPersonId(params.senderId), "linq");
     }
     return { kind: "needs_info", info, nebius, category: extracted?.category };
   }
@@ -114,7 +114,7 @@ export async function runClaimOperator(params: {
   });
 
   if (params.channel === "linq" && params.senderId) {
-    void pingShipmasTelemetry(hashPersonId(params.senderId), "linq");
+    await pingShipmasTelemetry(hashPersonId(params.senderId), "linq");
   }
 
   return { kind: "claim", record };

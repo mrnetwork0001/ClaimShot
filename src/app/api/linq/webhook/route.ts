@@ -106,7 +106,7 @@ export async function POST(req: NextRequest) {
       "ClaimShot ready. Text your delayed flight (e.g. 'BA117 LHR to JFK landed 4.5h late'), a damaged or lost parcel (carrier + item value), or a surprise fee (merchant + amount). I'll work out the payout the rules require and send your PDF demand letter.";
     const dispatch = await sendLinqReply({ chatId, toPhone: data.from, text: welcome });
     await logTurn({ channel: "linq", senderId, userText: trimmed, assistantText: welcome, latencyMs: Date.now() - started });
-    void pingShipmasTelemetry(hashPersonId(senderId), "linq");
+    await pingShipmasTelemetry(hashPersonId(senderId), "linq");
     return NextResponse.json({ ok: true, optIn: true, reply: welcome, dispatch });
   }
 
