@@ -240,6 +240,12 @@ export function evaluateClaim(input: ExtractedClaim): StatutoryResult {
       }
 
       const eligible = fixedAmount > 0 && !weatherOnly;
+      const disruption =
+        claim.flightIssue === "cancellation"
+          ? "cancellation"
+          : claim.flightIssue === "denied_boarding"
+            ? "denied boarding"
+            : `${delayHours}h delay`;
       const finalAmount = eligible ? fixedAmount : 0;
       const statuteName = ukApplies ? "UK261 Air Passenger Rights" : "EU261 Air Passenger Rights";
       const citation = ukApplies
@@ -254,7 +260,7 @@ export function evaluateClaim(input: ExtractedClaim): StatutoryResult {
           currency,
           basis: weatherOnly
             ? "Extraordinary weather/ATC event exempts fixed cash compensation, but Right to Care (meals/hotel) still applies."
-            : `${delayHours}h arrival disruption on ${claim.originIata || "origin"}→${claim.destinationIata || "dest"} qualifies under Article 7.`,
+            : `${claim.flightIssue === "cancellation" ? "Cancellation" : claim.flightIssue === "denied_boarding" ? "Denied boarding" : `${delayHours}h arrival delay`} on ${claim.originIata || "origin"}→${claim.destinationIata || "dest"} qualifies under Article 7.`,
         },
       ];
 
@@ -271,7 +277,7 @@ export function evaluateClaim(input: ExtractedClaim): StatutoryResult {
         `Facts: ${claim.summary}`,
         ``,
         eligible
-          ? `Because arrival was delayed by ${delayHours} hours (or disrupted without extraordinary circumstances), I am legally entitled to ${formatMoney(finalAmount, currency)} in direct bank/card payment - not a travel voucher.`
+          ? `${claim.flightIssue === "cancellation" ? "Because the flight was cancelled" : claim.flightIssue === "denied_boarding" ? "Because I was denied boarding" : `Because arrival was delayed by ${delayHours} hours`} without extraordinary circumstances, I am legally entitled to ${formatMoney(finalAmount, currency)} in direct bank/card payment - not a travel voucher.`
           : `Even if extraordinary circumstances are asserted, Article 9 Right to Care requires full reimbursement of reasonable meals, refreshments, and hotel/transfer receipts incurred during the delay.`,
         ``,
         `Please remit payment within 14 calendar days. If unresolved, I will escalate to the ${ukApplies ? "UK CAA / AviationADR" : "relevant National Enforcement Body (NEB)"} without further notice.`,
@@ -314,7 +320,7 @@ export function evaluateClaim(input: ExtractedClaim): StatutoryResult {
           { day: "Day 28", title: ukApplies ? "Escalate to AviationADR / CEDR" : "Escalate to National Enforcement Body", action: "Free binding ADR resolution with zero commission." },
         ],
         smsSummary: eligible
-          ? `ClaimShot: Eligible for ${formatMoney(finalAmount, currency)} under ${ukApplies ? "UK261" : "EU261"} (${dist.toLocaleString()} km, ${delayHours}h delay). Reject vouchers-cash is legally required.`
+          ? `ClaimShot: Eligible for ${formatMoney(finalAmount, currency)} under ${ukApplies ? "UK261" : "EU261"} (${dist.toLocaleString()} km, ${disruption}). Reject vouchers-cash is legally required.`
           : `ClaimShot: Weather/ATC exempts fixed cash under ${ukApplies ? "UK261" : "EU261"}, but airline MUST reimburse meals & hotel under Art. 9 Right to Care.`,
         verificationDigest: digest,
       };
