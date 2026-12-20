@@ -155,7 +155,7 @@ export default function Hero({
         <div className="relative lg:col-span-5">
           <div className="absolute -top-4 right-2 z-10 inline-flex rotate-2 items-center gap-1.5 rounded-full border border-white/15 bg-ink-soft px-3 py-1 font-mono text-[11px] text-lime shadow-lg">
             <Cpu className="h-3 w-3" />
-            Nebius live · 412 ms
+            Example result
           </div>
 
           <div className="animate-sway relative overflow-hidden rounded-3xl border border-ink/10 bg-paper p-6 text-ink shadow-2xl shadow-black/40 will-change-transform hover:[animation-play-state:paused]">
@@ -200,7 +200,7 @@ export default function Hero({
 
           <div className="absolute -bottom-5 left-0 z-10 inline-flex -rotate-2 items-center gap-1.5 rounded-full border border-white/15 bg-ink-soft px-3 py-1.5 font-mono text-[11px] text-cream/80 shadow-lg">
             <Terminal className="h-3 w-3 text-lime" />
-            Luxor sandbox · digest 26f0c1bff17ed57c
+            Statute: UK261 Art. 7
           </div>
         </div>
       </div>

@@ -49,7 +49,7 @@ export default function PhonePreview({ phone }: { phone: string }) {
             <div className="flex justify-start">
               <div className="max-w-[88%] rounded-2xl rounded-bl-md bg-paper px-3 py-2 text-ink/85 shadow-sm">
                 Full PDF packet:{" "}
-                <span className="font-mono text-[10px] text-pine">claimshot.app/claim/CS-261219-4A2F</span>
+                <span className="font-mono text-[10px] text-pine">claim-shot.vercel.app/claim/CS-261219-4A2F</span>
               </div>
             </div>
           </div>
