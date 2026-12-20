@@ -3,17 +3,26 @@ import { sendLinqReply, verifyStandardWebhook } from "@/lib/linq";
 import { runClaimOperator } from "@/lib/operator";
 import { getStore, isDuplicateWebhook } from "@/lib/store";
 
+/**
+ * Linq webhook payload. Supports the 2026-02-03 (v2) shape:
+ *   data.chat.id, data.direction, data.sender_handle.handle, data.parts[]
+ * and the older flat shape (data.chat_id, data.is_from_me, data.from, data.text).
+ */
 interface LinqWebhookPayload {
   event_type?: string;
+  event_id?: string;
+  webhook_version?: string;
   data?: {
     id?: string;
+    chat?: { id?: string; is_group?: boolean };
     chat_id?: string;
     direction?: string;
     is_from_me?: boolean;
     from?: string;
     sender_handle?: { handle?: string };
-    parts?: Array<{ type?: string; value?: string; url?: string }>;
+    parts?: Array<{ type?: string; value?: string; url?: string; mime_type?: string }>;
     text?: string;
+    reconciled_at?: string;
   };
 }
 
@@ -35,11 +44,6 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: false, error: verification.reason }, { status: 401 });
   }
 
-  const webhookId = req.headers.get("webhook-id") || "";
-  if (webhookId && isDuplicateWebhook(webhookId)) {
-    return NextResponse.json({ ok: true, ignored: "duplicate_delivery" });
-  }
-
   let payload: LinqWebhookPayload;
   try {
     payload = JSON.parse(rawBody) as LinqWebhookPayload;
@@ -47,9 +51,23 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: false, error: "Invalid JSON payload" }, { status: 400 });
   }
 
+  const dedupId = req.headers.get("webhook-id") || payload.event_id || "";
+  if (dedupId && isDuplicateWebhook(dedupId)) {
+    return NextResponse.json({ ok: true, ignored: "duplicate_delivery" });
+  }
+
+  if (payload.event_type && payload.event_type !== "message.received") {
+    return NextResponse.json({ ok: true, ignored: "event_type" });
+  }
+
   const data = payload.data;
   if (!data) {
     return NextResponse.json({ ok: true, ignored: "no_data" });
+  }
+
+  // Ignore messages recovered late by reconciliation (history, not a live inbound)
+  if (data.reconciled_at) {
+    return NextResponse.json({ ok: true, ignored: "reconciled_history" });
   }
 
   // Strictly ignore outbound echoes
@@ -57,7 +75,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: true, ignored: "outbound_echo" });
   }
 
-  const chatId = data.chat_id || data.from || "unknown-chat";
+  const chatId = data.chat?.id || data.chat_id || data.from || "unknown-chat";
   const senderId = data.sender_handle?.handle || data.from || chatId;
   const textPart =
     data.text ||
@@ -68,7 +86,10 @@ export async function POST(req: NextRequest) {
     "";
   const trimmed = textPart.trim();
   const imagePart = data.parts?.find(
-    (p) => (p.type === "image" || p.type === "media" || p.type === "attachment") && (p.url || p.value)
+    (p) =>
+      (p.type === "media" || p.type === "image" || p.type === "attachment") &&
+      (p.url || p.value) &&
+      (!p.mime_type || p.mime_type.startsWith("image/"))
   );
   const imageUrl = imagePart?.url || (imagePart?.value?.startsWith("http") ? imagePart.value : undefined);
 

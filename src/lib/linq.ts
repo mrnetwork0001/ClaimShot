@@ -97,7 +97,7 @@ export async function sendLinqReply(params: {
 
   const body = params.chatId
     ? { message: { parts: [{ type: "text", value: params.text }] } }
-    : { to: params.toPhone, message: { parts: [{ type: "text", value: params.text }] } };
+    : { to: [params.toPhone], message: { parts: [{ type: "text", value: params.text }] } };
 
   try {
     const res = await fetch(endpoint, {
@@ -121,20 +121,21 @@ export async function sendLinqReply(params: {
  * Optional server-side Merry Shipmas telemetry ping (hashed_person_id only, zero PII).
  */
 export async function pingShipmasTelemetry(hashedPersonId: string, channel: "linq" | "web"): Promise<void> {
-  const url = process.env.SHIPMAS_TELEMETRY_URL?.trim();
+  const url = process.env.SHIPMAS_TELEMETRY_URL?.trim() || "https://app.merryshipmas.com/api/v1/public/users";
   const key = process.env.SHIPMAS_TELEMETRY_KEY?.trim();
-  if (!url || !key) return;
+  const projectId = process.env.SHIPMAS_PROJECT_ID?.trim();
+  if (!key || !projectId) return;
   try {
     await fetch(url, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${key}`,
+        "X-MS-Ingest-Key": key,
       },
       body: JSON.stringify({
-        hashed_person_id: hashedPersonId,
+        project_id: projectId,
         channel,
-        timestamp: new Date().toISOString(),
+        hashed_person_id: hashedPersonId,
       }),
     });
   } catch {
