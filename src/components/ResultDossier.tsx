@@ -110,7 +110,7 @@ export default function ResultDossier({
                   {statutory.jurisdiction}
                 </span>
               </div>
-              <div className="font-display text-4xl font-semibold tracking-tight text-cream sm:text-5xl">
+              <div className="font-display text-4xl font-semibold tabular-nums tracking-tight text-cream sm:text-5xl">
                 {statutory.payoutDisplay}
               </div>
               <p className="max-w-2xl text-sm text-cream/70">
@@ -291,7 +291,7 @@ export default function ResultDossier({
                 <div key={idx} className="rounded-2xl border border-ink/10 bg-cream/60 p-3.5">
                   <div className="flex items-start justify-between gap-3 text-sm font-semibold text-ink">
                     <span>{item.label}</span>
-                    <span className="shrink-0 font-mono text-pine">
+                    <span className="shrink-0 font-mono tabular-nums text-pine">
                       {item.currency} {item.amount}
                     </span>
                   </div>

@@ -1,14 +1,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { FileCheck2, HelpCircle, Home, Package, ScanLine } from "lucide-react";
+import { Banknote, BookOpen, ClipboardCheck, Scale, Stamp } from "lucide-react";
 
 const TABS = [
-  { id: "top", label: "Home", icon: Home },
-  { id: "recover", label: "Recover", icon: Package },
-  { id: "check", label: "Check", icon: ScanLine },
-  { id: "proof", label: "Proof", icon: FileCheck2 },
-  { id: "faq", label: "FAQ", icon: HelpCircle },
+  { id: "top", label: "Home", icon: Scale },
+  { id: "recover", label: "Recover", icon: Banknote },
+  { id: "check", label: "Check", icon: ClipboardCheck },
+  { id: "proof", label: "Proof", icon: Stamp },
+  { id: "faq", label: "FAQ", icon: BookOpen },
 ] as const;
 
 export default function BottomTabs({ hasResult }: { hasResult: boolean }) {

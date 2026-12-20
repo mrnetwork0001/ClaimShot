@@ -1,9 +1,12 @@
 import { Radio } from "lucide-react";
+import SectionLabel from "@/components/SectionLabel";
 import type { RedactedTurn } from "@/lib/types";
 
 export default function TurnsMirror({ turns }: { turns: RedactedTurn[] }) {
   return (
-    <section className="rounded-3xl border border-ink/10 bg-paper p-5 sm:p-6">
+    <div>
+      <SectionLabel index="04" label="Operator log" />
+      <section className="mt-4 rounded-3xl border border-ink/10 bg-paper p-5 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-ink/10 pb-4">
         <div>
           <div className="flex items-center gap-2">
@@ -21,7 +24,7 @@ export default function TurnsMirror({ turns }: { turns: RedactedTurn[] }) {
           rel="noreferrer"
           className="font-mono text-xs text-pine hover:underline"
         >
-          GET /api/turns ↗
+          GET /api/turns
         </a>
       </div>
 
@@ -53,6 +56,7 @@ export default function TurnsMirror({ turns }: { turns: RedactedTurn[] }) {
           ))}
         </div>
       )}
-    </section>
+      </section>
+    </div>
   );
 }

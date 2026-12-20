@@ -43,10 +43,8 @@ export default function Hero({
             <span className="block text-lime">with the airline.</span>
           </h1>
 
-          <p className="mt-5 max-w-xl text-base leading-relaxed text-cream/75 sm:text-lg">
-            Drop a delay screenshot, a photo of a crushed parcel, or a surprise fee. ClaimShot reads the facts,
-            checks the statute, and hands you a verified payout figure plus a ready-to-send PDF demand packet.
-            Text it on iMessage or use this page. No account.
+          <p className="mt-5 max-w-lg text-base leading-relaxed text-cream/75 sm:text-lg">
+            One screenshot or one text in. The payout the rules require and a ready-to-send demand letter out.
           </p>
 
           <div className="mt-7 flex flex-wrap items-center gap-3">
@@ -122,7 +120,7 @@ export default function Hero({
             </div>
 
             <div className="mt-3 flex items-end gap-2">
-              <span className="font-display text-5xl font-semibold tracking-tight text-ink">£520</span>
+              <span className="font-display text-5xl font-semibold tabular-nums tracking-tight text-ink">£520</span>
               <span className="pb-1.5 text-xs font-medium text-ink/50">UK261 Air Passenger Rights</span>
             </div>
 
@@ -159,8 +157,10 @@ export default function Hero({
         <div className="mx-auto grid max-w-7xl grid-cols-2 divide-white/10 px-2 sm:grid-cols-4 sm:divide-x sm:px-3">
           {STATS.map((s) => (
             <div key={s.label} className="px-2 py-3 sm:px-6">
-              <div className="font-display text-2xl font-semibold text-lime sm:text-3xl">{s.value}</div>
-              <div className="mt-0.5 text-[11px] uppercase tracking-wider text-cream/50">{s.label}</div>
+              <div className="font-display text-3xl font-semibold tabular-nums tracking-tight text-lime sm:text-4xl">
+                {s.value}
+              </div>
+              <div className="mt-1 text-[11px] uppercase tracking-wider text-cream/50">{s.label}</div>
             </div>
           ))}
         </div>

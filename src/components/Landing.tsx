@@ -13,6 +13,7 @@ import {
   Terminal,
 } from "lucide-react";
 import PhonePreview from "@/components/PhonePreview";
+import SectionLabel from "@/components/SectionLabel";
 import { SAMPLE_CASES, type SampleCase } from "@/lib/samples";
 
 const RECOVERY_CARDS = [
@@ -49,9 +50,9 @@ export function RecoveryCards({ onQuickSample }: { onQuickSample: (s: SampleCase
   return (
     <section id="recover" className="scroll-mt-16 bg-cream py-10 sm:py-12">
       <div className="mx-auto max-w-7xl px-2 sm:px-3">
-        <div className="max-w-2xl">
-          <div className="text-xs font-semibold uppercase tracking-[0.18em] text-pine">Three ways to get paid</div>
-          <h2 className="mt-3 font-display text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
+        <SectionLabel index="01" label="What you can recover" />
+        <div className="mt-5 max-w-2xl">
+          <h2 className="font-display text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
             One photo in. A demand packet out.
           </h2>
           <p className="mt-3 text-sm leading-relaxed text-ink/65 sm:text-base">
@@ -122,10 +123,10 @@ export function HowItWorks({ phone }: { phone: string }) {
   return (
     <section id="how" className="scroll-mt-16 border-y border-ink/10 bg-paper py-10 sm:py-12">
       <div className="mx-auto max-w-7xl px-2 sm:px-3">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <SectionLabel index="03" label="How it works" />
+        <div className="mt-5 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div className="max-w-2xl">
-            <div className="text-xs font-semibold uppercase tracking-[0.18em] text-pine">How it works</div>
-            <h2 className="mt-3 font-display text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
+            <h2 className="font-display text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
               From screenshot to statutory demand in under 10 seconds.
             </h2>
           </div>
@@ -228,8 +229,8 @@ export function Faq() {
   return (
     <section id="faq" className="scroll-mt-16 bg-cream py-10 sm:py-12">
       <div className="mx-auto max-w-4xl px-2 sm:px-3">
-        <div className="text-xs font-semibold uppercase tracking-[0.18em] text-pine">Questions</div>
-        <h2 className="mt-3 font-display text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
+        <SectionLabel index="05" label="Questions" />
+        <h2 className="mt-5 font-display text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
           The fine print, in plain words.
         </h2>
 

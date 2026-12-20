@@ -9,11 +9,12 @@ import {
   Package,
   Plane,
   Receipt,
-  Sparkles,
+  Stamp,
   Terminal,
   Upload,
   X,
 } from "lucide-react";
+import SectionLabel from "@/components/SectionLabel";
 import { SAMPLE_CASES, type SampleCase } from "@/lib/samples";
 import type { ClaimCategory } from "@/lib/types";
 
@@ -79,10 +80,10 @@ export default function Workbench({
   return (
     <section id="check" className="scroll-mt-20 bg-cream pb-10 pt-8 sm:pb-12 sm:pt-10">
       <div className="mx-auto max-w-7xl px-2 sm:px-3">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <SectionLabel index="02" label="Live workbench" />
+        <div className="mt-5 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div className="max-w-2xl">
-            <div className="text-xs font-semibold uppercase tracking-[0.18em] text-pine">Live workbench</div>
-            <h2 className="mt-3 font-display text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
+            <h2 className="font-display text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
               Check your claim
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-ink/65">
@@ -268,7 +269,7 @@ export default function Workbench({
                   </>
                 ) : (
                   <>
-                    <Sparkles className="h-4 w-4 text-lime" />
+                    <Stamp className="h-4 w-4 text-lime" />
                     Calculate payout &amp; build packet
                   </>
                 )}
