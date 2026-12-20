@@ -45,7 +45,7 @@ const RECOVERY_CARDS = [
 export function RecoveryCards({ onQuickSample }: { onQuickSample: (s: SampleCase) => void }) {
   return (
     <section id="recover" className="bg-cream py-10 sm:py-12">
-      <div className="mx-auto max-w-6xl px-2 sm:px-3">
+      <div className="mx-auto max-w-7xl px-2 sm:px-3">
         <div className="max-w-2xl">
           <div className="text-xs font-semibold uppercase tracking-[0.18em] text-pine">Three ways to get paid</div>
           <h2 className="mt-3 font-display text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
@@ -119,7 +119,7 @@ const STEPS = [
 export function HowItWorks() {
   return (
     <section id="how" className="border-y border-ink/10 bg-paper py-10 sm:py-12">
-      <div className="mx-auto max-w-6xl px-2 sm:px-3">
+      <div className="mx-auto max-w-7xl px-2 sm:px-3">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div className="max-w-2xl">
             <div className="text-xs font-semibold uppercase tracking-[0.18em] text-pine">How it works</div>
@@ -212,7 +212,7 @@ const FAQS = [
 export function Faq() {
   return (
     <section id="faq" className="bg-cream py-10 sm:py-12">
-      <div className="mx-auto max-w-3xl px-2 sm:px-3">
+      <div className="mx-auto max-w-4xl px-2 sm:px-3">
         <div className="text-xs font-semibold uppercase tracking-[0.18em] text-pine">Questions</div>
         <h2 className="mt-3 font-display text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
           The fine print, in plain words.
@@ -237,7 +237,7 @@ export function Faq() {
 export function Footer() {
   return (
     <footer className="bg-ink py-6 text-cream">
-      <div className="mx-auto flex max-w-6xl flex-col gap-6 px-2 sm:px-3 md:flex-row md:items-start md:justify-between">
+      <div className="mx-auto flex max-w-7xl flex-col gap-6 px-2 sm:px-3 md:flex-row md:items-start md:justify-between">
         <div className="max-w-md">
           <div className="flex items-center gap-2.5">
             <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-cream/10 text-lime">

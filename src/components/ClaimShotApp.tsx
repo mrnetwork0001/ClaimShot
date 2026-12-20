@@ -194,7 +194,7 @@ export default function ClaimShotApp({
           onPickSample={handlePickSample}
         />
 
-        <div ref={resultRef} className="mx-auto max-w-6xl space-y-6 px-4 pb-8 sm:px-6">
+        <div ref={resultRef} className="mx-auto max-w-7xl space-y-6 px-2 pb-8 sm:px-3">
           {record && (
             <ResultDossier
               record={record}
@@ -212,7 +212,7 @@ export default function ClaimShotApp({
         <HowItWorks />
 
         <section className="bg-cream py-8 sm:py-10">
-          <div className="mx-auto max-w-6xl px-2 sm:px-3">
+          <div className="mx-auto max-w-7xl px-2 sm:px-3">
             <TurnsMirror turns={turns} />
           </div>
         </section>

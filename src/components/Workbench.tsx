@@ -78,7 +78,7 @@ export default function Workbench({
 
   return (
     <section id="check" className="scroll-mt-20 bg-cream pb-10 pt-8 sm:pb-12 sm:pt-10">
-      <div className="mx-auto max-w-6xl px-2 sm:px-3">
+      <div className="mx-auto max-w-7xl px-2 sm:px-3">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div className="max-w-2xl">
             <div className="text-xs font-semibold uppercase tracking-[0.18em] text-pine">Live workbench</div>

@@ -32,7 +32,7 @@ export default function Hero({
       <div className="absolute -left-40 -top-40 h-[34rem] w-[34rem] rounded-full bg-pine/40 blur-3xl" />
       <div className="absolute -bottom-56 -right-32 h-[30rem] w-[30rem] rounded-full bg-lime/10 blur-3xl" />
 
-      <div className="relative mx-auto grid max-w-6xl gap-10 px-4 pb-8 pt-8 sm:px-6 sm:pb-10 sm:pt-10 lg:grid-cols-12 lg:items-center">
+      <div className="relative mx-auto grid max-w-7xl gap-10 px-2 pb-8 pt-8 sm:px-3 sm:pb-10 sm:pt-10 lg:grid-cols-12 lg:items-center">
         <div className="lg:col-span-7">
           <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-[11px] font-medium tracking-wide text-cream/80">
             <span className="h-1.5 w-1.5 rounded-full bg-lime" />
@@ -160,7 +160,7 @@ export default function Hero({
       </div>
 
       <div className="relative border-t border-white/10">
-        <div className="mx-auto grid max-w-6xl grid-cols-2 divide-white/10 px-4 sm:grid-cols-4 sm:divide-x sm:px-6">
+        <div className="mx-auto grid max-w-7xl grid-cols-2 divide-white/10 px-2 sm:grid-cols-4 sm:divide-x sm:px-3">
           {STATS.map((s) => (
             <div key={s.label} className="px-2 py-3 sm:px-6">
               <div className="font-display text-2xl font-semibold text-lime sm:text-3xl">{s.value}</div>
