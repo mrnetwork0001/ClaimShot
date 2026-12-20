@@ -190,7 +190,7 @@ export default function Hero({
             <div className="mt-4 space-y-2 border-t border-ink/10 pt-4 text-xs">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-ink/60">British Airways BA117 · LHR → JFK</span>
-                <span className="font-mono font-semibold text-ink">5,541 km</span>
+                <span className="font-mono font-semibold text-ink">5,540 km</span>
               </div>
               <div className="flex items-center justify-between gap-2">
                 <span className="text-ink/60">Arrival delay</span>

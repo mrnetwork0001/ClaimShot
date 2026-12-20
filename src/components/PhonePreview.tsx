@@ -42,8 +42,8 @@ export default function PhonePreview({ phone }: { phone: string }) {
             </div>
             <div className="flex justify-start">
               <div className="max-w-[88%] rounded-2xl rounded-bl-md bg-paper px-3 py-2 text-ink/85 shadow-sm">
-                <span className="font-semibold text-pine">£520 under UK261</span> (5,541 km, 4.5h delay). Reject
-                vouchers. Cash is legally required.
+                British Airways owes you <span className="font-semibold text-pine">£520 in cash</span> because your
+                flight arrived 4.5 hours late. Send the letter by 17 Dec 2032 and say no to vouchers.
               </div>
             </div>
             <div className="flex justify-start">

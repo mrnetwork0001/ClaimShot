@@ -50,7 +50,7 @@ export default function TurnsMirror({ turns }: { turns: RedactedTurn[] }) {
                 <span className="font-semibold text-ink/45">User:</span> {t.userText}
               </div>
               <div className="rounded-lg border border-ink/10 bg-cream/60 px-3 py-2 leading-relaxed text-ink/75">
-                <span className="font-semibold text-pine">ClaimShot:</span> {t.assistantText}
+                <span className="font-semibold text-pine">ClaimShot:</span> {t.assistantText.replace(/^ClaimShot:\s*/, "")}
               </div>
             </div>
           ))}
