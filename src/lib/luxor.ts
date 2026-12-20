@@ -1,10 +1,13 @@
+import { getAirport } from "./airports";
 import type { ExtractedClaim, LuxorExecutionProof, StatutoryResult } from "./types";
 
 /**
- * Runs deterministic statutory verification inside a real Luxor Agent Cloud microVM
- * when LUXOR_API_KEY is configured, with a strict timeout guard so Linq replies stay <15s.
- * Falls back cleanly to local deterministic execution when running without LUXOR_API_KEY
- * (clearly labeled as "local-fallback" - never faking a sandbox run).
+ * Runs the statutory verification inside a real Luxor Agent Cloud microVM
+ * when LUXOR_API_KEY is configured. The Python job in the sandbox recomputes
+ * the payout independently from the claim facts (Haversine distance, EU261 /
+ * UK261 bands, US DOT thresholds, carrier/FTC parcel rules, FCBA junk fees)
+ * and compares it with the payout calculated on the server. Falls back to a
+ * local digest when running without LUXOR_API_KEY (clearly labelled).
  */
 export async function runLuxorStatutoryVerification(
   claim: ExtractedClaim,
@@ -24,29 +27,108 @@ export async function runLuxorStatutoryVerification(
     };
   }
 
-  const payloadB64 = Buffer.from(
-    JSON.stringify({
-      category: claim.category,
-      carrier: claim.carrierOrMerchant,
-      ref: claim.referenceNumber,
-      origin: claim.originIata ?? null,
-      dest: claim.destinationIata ?? null,
-      delayHours: claim.delayHours ?? 0,
-      payout: statutory.payoutAmount,
-      currency: statutory.payoutCurrency,
-      deadline: statutory.filingDeadlineDate,
-      digest: statutory.verificationDigest,
-    })
-  ).toString("base64");
+  const origin = getAirport(claim.originIata);
+  const dest = getAirport(claim.destinationIata);
 
-  const pyScript = [
-    "import base64, hashlib, json, platform",
-    `data = json.loads(base64.b64decode('${payloadB64}').decode())`,
-    "h = hashlib.sha256(json.dumps(data, sort_keys=True).encode()).hexdigest()[:16]",
-    "print(json.dumps({'kernel': platform.platform(), 'verified': True, 'payout': data['payout'], 'currency': data['currency'], 'deadline': data['deadline'], 'sandboxDigest': h}))",
-  ].join("; ");
+  const payload = {
+    category: claim.category,
+    carrier: claim.carrierOrMerchant,
+    ref: claim.referenceNumber,
+    origin: claim.originIata ?? null,
+    dest: claim.destinationIata ?? null,
+    originRegion: origin?.region ?? null,
+    destRegion: dest?.region ?? null,
+    originCoords: origin ? [origin.lat, origin.lon] : null,
+    destCoords: dest ? [dest.lat, dest.lon] : null,
+    delayHours: claim.delayHours ?? 0,
+    flightIssue: claim.flightIssue ?? null,
+    causeCategory: claim.causeCategory ?? null,
+    ticketPriceUsd: claim.ticketPriceUsd ?? 0,
+    packageIssue: claim.packageIssue ?? null,
+    declaredValueUsd: claim.declaredValueUsd ?? 0,
+    shippingCostUsd: claim.shippingCostUsd ?? 0,
+    feeAmount: claim.disputedAmountUsd ?? 0,
+    currency: statutory.payoutCurrency,
+    expectedPayout: statutory.payoutAmount,
+    deadline: statutory.filingDeadlineDate,
+    digest: statutory.verificationDigest,
+  };
 
-  const timeoutMs = 8500;
+  const payloadB64 = Buffer.from(JSON.stringify(payload)).toString("base64");
+
+  const pyScript = `
+import base64, hashlib, json, math, platform
+d = json.loads(base64.b64decode("${payloadB64}").decode())
+
+def haversine(a, b):
+    if not a or not b:
+        return 0
+    r = 6371.0
+    lat1, lon1 = math.radians(a[0]), math.radians(a[1])
+    lat2, lon2 = math.radians(b[0]), math.radians(b[1])
+    h = math.sin((lat2 - lat1) / 2) ** 2 + math.cos(lat1) * math.cos(lat2) * math.sin((lon2 - lon1) / 2) ** 2
+    return 2 * r * math.asin(math.sqrt(h))
+
+EU_UK = {"british airways","ba","virgin atlantic","easyjet","ryanair","lufthansa","air france","klm","klm","iberia","aer lingus","vueling","swiss","tap","sas","finnair","ita airways","austrian","wizz","eurowings"}
+
+payout = 0.0
+currency = d["currency"]
+distance = haversine(d["originCoords"], d["destCoords"])
+
+cat = d["category"]
+if cat == "flight":
+    issue = d["flightIssue"] or "delay"
+    if issue == "baggage":
+        req = d["feeAmount"] if d["feeAmount"] and d["feeAmount"] > 0 else 450
+        payout = min(req, 2000)
+        currency = "USD"
+    else:
+        carrier = (d["carrier"] or "").lower()
+        eu_uk_carrier = any(k in carrier for k in EU_UK)
+        uk = d["originRegion"] == "UK" or (d["destRegion"] == "UK" and eu_uk_carrier)
+        eu = d["originRegion"] == "EU" or (d["destRegion"] == "EU" and eu_uk_carrier)
+        weather = d["causeCategory"] == "weather_atc"
+        hours = max(0.0, float(d["delayHours"] or 0))
+        if eu or uk:
+            currency = "GBP" if uk else "EUR"
+            dist = distance if distance > 0 else 3600
+            amount = 0
+            if hours >= 3 or issue in ("cancellation", "denied_boarding"):
+                if dist <= 1500:
+                    amount = 220 if uk else 250
+                elif dist <= 3500 or (d["originRegion"] == "EU" and d["destRegion"] == "EU"):
+                    amount = 350 if uk else 400
+                elif hours >= 3 and hours < 4 and issue == "delay":
+                    amount = 260 if uk else 300
+                else:
+                    amount = 520 if uk else 600
+            payout = 0 if weather else amount
+        else:
+            currency = "USD"
+            ticket = d["ticketPriceUsd"] if d["ticketPriceUsd"] and d["ticketPriceUsd"] > 0 else 420
+            intl = d["originRegion"] != d["destRegion"]
+            threshold = 6 if intl else 3
+            bumped = issue == "denied_boarding"
+            eligible = bumped or issue == "cancellation" or hours >= threshold
+            payout = min(ticket * 4, 1550) if bumped else (ticket if eligible else 0)
+elif cat == "package":
+    declared = max(0.0, float(d["declaredValueUsd"] or 0))
+    shipping = max(0.0, float(d["shippingCostUsd"] or 0))
+    if d["packageIssue"] == "late_express":
+        payout = shipping
+    else:
+        payout = min(declared, 100) + shipping
+    currency = "USD"
+else:
+    payout = max(10.0, float(d["feeAmount"] or 95))
+
+matches = abs(payout - float(d["expectedPayout"])) < 0.51
+body = {"category": cat, "payout": round(payout, 2), "currency": currency, "distanceKm": round(distance, 1), "deadline": d["deadline"], "matchesServer": matches}
+digest = hashlib.sha256((json.dumps(body, sort_keys=True) + d["digest"]).encode()).hexdigest()[:16]
+print(json.dumps({"kernel": platform.platform(), "verified": matches, "computedPayout": round(payout, 2), "computedCurrency": currency, "distanceKm": round(distance, 1), "sandboxDigest": digest}))
+`.trim();
+
+  const timeoutMs = 15000;
   let closeSession: (() => Promise<void>) | undefined;
 
   try {
@@ -66,19 +148,26 @@ export async function runLuxorStatutoryVerification(
       const result = await created.exec("python3", { args: ["-c", pyScript] });
       const rawOut = typeof stdoutText === "function" ? stdoutText(result) : String(result.stdout ?? "");
       const parsed = JSON.parse(rawOut.trim() || "{}");
+      const ok = parsed.verified === true;
       return {
         mode: "luxor-sandbox" as const,
-        sandboxId: (created as unknown as { id?: string; name?: string }).id || (created as unknown as { name?: string }).name || "luxor-microvm",
+        sandboxId:
+          (created as unknown as { id?: string; name?: string }).id ||
+          (created as unknown as { name?: string }).name ||
+          "luxor-microvm",
         kernel: String(parsed.kernel || "Linux microVM"),
-        exitCode: result.exitCode ?? 0,
+        exitCode: ok ? (result.exitCode ?? 0) : 1,
         durationMs: Math.max(1, Date.now() - started),
         verifiedDigest: String(parsed.sandboxDigest || statutory.verificationDigest),
         stdoutPreview: rawOut.trim().slice(0, 240),
+        note: ok
+          ? undefined
+          : "Sandbox recalculation disagreed with the server payout; see stdout preview.",
       };
     })();
 
     const timeoutPromise = new Promise<never>((_, reject) =>
-      setTimeout(() => reject(new Error("Luxor sandbox timeout (8.5s SLA guard)")), timeoutMs)
+      setTimeout(() => reject(new Error("Luxor sandbox timeout (15s guard)")), timeoutMs)
     );
 
     return await Promise.race([runPromise, timeoutPromise]);
@@ -90,7 +179,7 @@ export async function runLuxorStatutoryVerification(
       durationMs: Math.max(1, Date.now() - started),
       verifiedDigest: statutory.verificationDigest,
       stdoutPreview: `fallback_ok payout=${statutory.payoutDisplay} digest=${statutory.verificationDigest}`,
-      note: `Luxor microVM fallback (${msg}) - deterministic rules verified locally.`,
+      note: `Luxor microVM fallback (${msg}) — deterministic rules verified locally.`,
     };
   } finally {
     if (closeSession) {
