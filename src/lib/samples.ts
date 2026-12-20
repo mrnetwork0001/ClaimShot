@@ -42,4 +42,20 @@ export const SAMPLE_CASES: SampleCase[] = [
     category: "junk_fee",
     text: "Grand Plaza Hotel added an undisclosed $148 destination resort fee at checkout on invoice INV-2026-8841 dated 2026-12-17. It was never shown in the booking total.",
   },
+  {
+    id: "lh-eu261",
+    label: "LH400 FRA → JFK",
+    sublabel: "Cancelled · declined rebooking",
+    badge: "EU261 · €600",
+    category: "flight",
+    text: "Lufthansa flight LH400 from FRA to JFK on 2026-12-19 was cancelled and I declined the rebooking. Ticket cost $620.",
+  },
+  {
+    id: "ba-lost-bag",
+    label: "Lost checked bag",
+    sublabel: "BA117 · $450 essentials",
+    badge: "Montreal · $450",
+    category: "flight",
+    text: "British Airways lost my checked suitcase on flight BA117 from LHR to JFK on 2026-12-18. I spent $450 on essentials and the bag has not arrived after 3 days.",
+  },
 ];

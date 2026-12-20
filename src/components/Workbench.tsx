@@ -123,18 +123,28 @@ export default function Workbench({
           <div className="space-y-5 p-5 sm:p-6">
             {/* Sample cases */}
             <div>
-              <div className="text-[11px] font-semibold uppercase tracking-wider text-ink/45">Try a real holiday case</div>
-              <div className="mt-2 flex flex-wrap gap-2">
+              <div className="flex items-center justify-between gap-3">
+                <div className="text-[11px] font-semibold uppercase tracking-wider text-ink/45">
+                  Try a real case, one click
+                </div>
+                <div className="hidden text-[11px] text-ink/40 sm:block">Payout band updates live from the statute</div>
+              </div>
+              <div className="mt-2 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
                 {SAMPLE_CASES.map((s) => (
                   <button
                     key={s.id}
                     type="button"
                     disabled={loading}
                     onClick={() => onPickSample(s)}
-                    className="group inline-flex items-center gap-2 rounded-full border border-ink/10 bg-cream px-3 py-1.5 text-xs transition hover:border-pine/40 hover:bg-pine/5 disabled:opacity-60"
+                    className="group flex items-center justify-between gap-3 rounded-2xl border border-ink/10 bg-cream px-4 py-3 text-left transition hover:border-pine/40 hover:bg-pine/5 disabled:opacity-60"
                   >
-                    <span className="font-semibold text-ink">{s.label}</span>
-                    <span className="font-mono text-[11px] text-pine">{s.badge}</span>
+                    <span className="min-w-0">
+                      <span className="block truncate text-sm font-semibold text-ink">{s.label}</span>
+                      <span className="block truncate text-[11px] text-ink/50">{s.sublabel}</span>
+                    </span>
+                    <span className="shrink-0 rounded-full bg-pine/10 px-2.5 py-1 font-mono text-[11px] font-semibold text-pine">
+                      {s.badge}
+                    </span>
                   </button>
                 ))}
               </div>

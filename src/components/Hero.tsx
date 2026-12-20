@@ -94,13 +94,20 @@ export default function Hero({
             )}
           </div>
 
-          <button
-            type="button"
-            onClick={() => onQuickSample(SAMPLE_CASES[0])}
-            className="mt-4 inline-flex items-center gap-1.5 text-xs font-medium text-cream/70 underline decoration-cream/30 underline-offset-4 transition hover:text-lime"
-          >
-            Or run the BA117 LHR → JFK example
-          </button>
+          <div className="mt-4 flex flex-wrap items-center gap-2">
+            <span className="text-[11px] font-medium uppercase tracking-wider text-cream/40">Try a real case:</span>
+            {SAMPLE_CASES.slice(0, 4).map((s) => (
+              <button
+                key={s.id}
+                type="button"
+                onClick={() => onQuickSample(s)}
+                className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-xs text-cream/80 transition hover:border-lime/40 hover:bg-white/10 hover:text-cream"
+              >
+                <span className="font-semibold">{s.label}</span>
+                <span className="font-mono text-[10px] text-lime">{s.badge}</span>
+              </button>
+            ))}
+          </div>
 
           <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-white/10 pt-4">
             <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-cream/40">Built with</span>
