@@ -112,8 +112,19 @@ export default function Hero({
           <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-white/10 pt-4">
             <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-cream/40">Built with</span>
             <ul className="flex flex-wrap items-center gap-x-5 gap-y-2">
+              <li>
+                <a
+                  href="https://linqapp.com"
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label="Linq"
+                  className="inline-flex items-center opacity-85 transition hover:opacity-100"
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src="/brand/partners/linq-logo-white.svg" alt="Linq" width={56} height={25} className="h-[22px] w-auto" />
+                </a>
+              </li>
               {[
-                { name: "Linq", href: "https://linqapp.com", logo: "/brand/partners/linq.png", round: true },
                 { name: "Nebius Token Factory", href: "https://dev.nebius.com/token-factory", logo: "/brand/partners/nebius.png", round: false },
                 { name: "Luxor Agent Cloud", href: "https://luxor.ai", logo: "/brand/partners/luxor.png", round: false },
               ].map((item) => (

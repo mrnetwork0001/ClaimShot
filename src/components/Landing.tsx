@@ -161,8 +161,9 @@ export function HowItWorks({ phone }: { phone: string }) {
           </div>
           <div className="grid gap-4 rounded-3xl bg-ink p-6 text-cream sm:p-8 lg:col-span-7">
             <div className="flex items-start gap-3">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/10 text-lime">
-                <MessageSquare className="h-4 w-4" />
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/10">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/brand/partners/linq-cube-white.svg" alt="" width={18} height={18} className="h-[18px] w-[18px]" />
               </span>
               <div>
                 <div className="text-sm font-semibold">Linq - One Text Away</div>
@@ -173,7 +174,8 @@ export function HowItWorks({ phone }: { phone: string }) {
             </div>
             <div className="flex items-start gap-3">
               <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/10 text-lime">
-                <Cpu className="h-4 w-4" />
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/brand/partners/nebius.png" alt="" width={18} height={18} className="h-[18px] w-[18px]" />
               </span>
               <div>
                 <div className="text-sm font-semibold">Nebius Token Factory</div>
@@ -184,7 +186,8 @@ export function HowItWorks({ phone }: { phone: string }) {
             </div>
             <div className="flex items-start gap-3">
               <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/10 text-lime">
-                <Terminal className="h-4 w-4" />
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/brand/partners/luxor.png" alt="" width={18} height={18} className="h-[18px] w-[18px]" />
               </span>
               <div>
                 <div className="text-sm font-semibold">Luxor Agent Cloud</div>
