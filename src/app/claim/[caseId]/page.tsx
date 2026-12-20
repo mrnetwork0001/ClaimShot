@@ -41,7 +41,7 @@ export default async function ShareableClaimPage({ params }: { params: Promise<{
   const { statutory } = record;
 
   return (
-    <main className="min-h-screen bg-cream px-4 py-10 sm:px-6 sm:py-14">
+    <main className="min-h-screen bg-cream px-2 py-10 sm:px-3 sm:py-14">
       <div className="mx-auto max-w-2xl space-y-5">
         <Link
           href="/"

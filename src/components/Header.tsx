@@ -3,7 +3,7 @@ import { ArrowRight, MessageSquare, Scale } from "lucide-react";
 export default function Header({ smsHref }: { smsHref: string }) {
   return (
     <header className="sticky top-0 z-40 border-b border-ink/10 bg-cream/85 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-2 sm:px-3">
         <a href="#top" className="flex items-center gap-2.5">
           <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-ink text-lime shadow-sm">
             <Scale className="h-4 w-4" />
