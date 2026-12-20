@@ -9,9 +9,6 @@ export default function Header({ smsHref }: { smsHref: string }) {
             <Scale className="h-4 w-4" />
           </span>
           <span className="font-display text-xl font-semibold tracking-tight text-ink">ClaimShot</span>
-          <span className="hidden rounded-full border border-pine/20 bg-pine/10 px-2 py-0.5 text-[11px] font-medium text-pine sm:inline">
-            Zero login
-          </span>
         </a>
 
         <nav className="hidden items-center gap-7 text-sm font-medium text-ink/70 md:flex">
