@@ -1,0 +1,514 @@
+{
+  "readAt": "2026-12-20T21:29:40.315Z",
+  "base": "https://claim-shot.vercel.app",
+  "method": "POST /api/brain, 6 sample cases x 3 runs, sequential, from one client",
+  "totals": {
+    "requests": 20,
+    "claimsReturned": 18,
+    "payoutMatchesExpected": 18,
+    "nebiusLive": 18,
+    "factsReadByModel": 18,
+    "luxorSandboxRuns": 18,
+    "luxorRecomputeAgreed": 18,
+    "vagueAskedForDetails": 2,
+    "vagueInventedPayout": 0
+  },
+  "latencyMs": {
+    "endToEnd": {
+      "n": 18,
+      "median": 1791,
+      "p90": 2269,
+      "slowest": 2954,
+      "fastest": 1571
+    },
+    "nebius": {
+      "n": 18,
+      "median": 844,
+      "p90": 1052,
+      "slowest": 1056,
+      "fastest": 789
+    },
+    "luxorSandbox": {
+      "n": 18,
+      "median": 618,
+      "p90": 726,
+      "slowest": 1077,
+      "fastest": 471
+    }
+  },
+  "nebiusTokensPerSec": {
+    "n": 18,
+    "median": 293.9,
+    "p90": 307.4,
+    "slowest": 309.2,
+    "fastest": 236.3
+  },
+  "runs": [
+    {
+      "id": "ba-uk261",
+      "expected": "£520",
+      "status": 200,
+      "payout": "£520",
+      "payoutMatches": true,
+      "jurisdiction": "United Kingdom (UK261)",
+      "caseId": "CS-261220-B52D83CE",
+      "wallMs": 2954,
+      "nebius": {
+        "mode": "live",
+        "extraction": "model",
+        "model": "nvidia/Nemotron-3.5-Super-VL",
+        "latencyMs": 1037,
+        "tokensPerSec": 251.7,
+        "finishReason": "stop"
+      },
+      "luxor": {
+        "mode": "luxor-sandbox",
+        "exitCode": 0,
+        "durationMs": 1077,
+        "sandboxId": "01a2955b-bb19-76c5-a741-cbc22c2fa3ab",
+        "digest": "388e43ccf373c988"
+      }
+    },
+    {
+      "id": "dl-usdot",
+      "expected": "$510",
+      "status": 200,
+      "payout": "$510",
+      "payoutMatches": true,
+      "jurisdiction": "United States (US DOT)",
+      "caseId": "CS-261220-FB2B08A9",
+      "wallMs": 1969,
+      "nebius": {
+        "mode": "live",
+        "extraction": "model",
+        "model": "nvidia/Nemotron-3.5-Super-VL",
+        "latencyMs": 828,
+        "tokensPerSec": 291.1,
+        "finishReason": "stop"
+      },
+      "luxor": {
+        "mode": "luxor-sandbox",
+        "exitCode": 0,
+        "durationMs": 634,
+        "sandboxId": "01a2955b-c34b-7dea-ad74-9b2c73819533",
+        "digest": "9f9631650cb31b70"
+      }
+    },
+    {
+      "id": "ups-crushed",
+      "expected": "$124",
+      "status": 200,
+      "payout": "$124",
+      "payoutMatches": true,
+      "jurisdiction": "Carrier Tariff + FTC 16 CFR Part 435",
+      "caseId": "CS-261220-BA34A626",
+      "wallMs": 1791,
+      "nebius": {
+        "mode": "live",
+        "extraction": "model",
+        "model": "nvidia/Nemotron-3.5-Super-VL",
+        "latencyMs": 853,
+        "tokensPerSec": 306,
+        "finishReason": "stop"
+      },
+      "luxor": {
+        "mode": "luxor-sandbox",
+        "exitCode": 0,
+        "durationMs": 639,
+        "sandboxId": "01a2955b-ca43-7ffe-981e-60f5eab948d1",
+        "digest": "d7e1121d49b5855a"
+      }
+    },
+    {
+      "id": "hotel-junk-fee",
+      "expected": "$148",
+      "status": 200,
+      "payout": "$148",
+      "payoutMatches": true,
+      "jurisdiction": "US Federal (FTC Section 5 + FCBA)",
+      "caseId": "CS-261220-B7ABFEA1",
+      "wallMs": 2269,
+      "nebius": {
+        "mode": "live",
+        "extraction": "model",
+        "model": "nvidia/Nemotron-3.5-Super-VL",
+        "latencyMs": 1039,
+        "tokensPerSec": 242.5,
+        "finishReason": "stop"
+      },
+      "luxor": {
+        "mode": "luxor-sandbox",
+        "exitCode": 0,
+        "durationMs": 726,
+        "sandboxId": "01a2955b-d279-7244-bdce-77ace3728709",
+        "digest": "76565f0711f10aec"
+      }
+    },
+    {
+      "id": "lh-eu261",
+      "expected": "€600",
+      "status": 200,
+      "payout": "€600",
+      "payoutMatches": true,
+      "jurisdiction": "European Union / EEA (EU261)",
+      "caseId": "CS-261220-A52CFAF2",
+      "wallMs": 1866,
+      "nebius": {
+        "mode": "live",
+        "extraction": "model",
+        "model": "nvidia/Nemotron-3.5-Super-VL",
+        "latencyMs": 789,
+        "tokensPerSec": 299.1,
+        "finishReason": "stop"
+      },
+      "luxor": {
+        "mode": "luxor-sandbox",
+        "exitCode": 0,
+        "durationMs": 624,
+        "sandboxId": "01a2955b-da81-7291-a49f-a2a733aa59c2",
+        "digest": "43c57837f405489c"
+      }
+    },
+    {
+      "id": "ba-lost-bag",
+      "expected": "$450",
+      "status": 200,
+      "payout": "$450",
+      "payoutMatches": true,
+      "jurisdiction": "Montreal Convention + US DOT 14 CFR Part 259",
+      "caseId": "CS-261220-A7AFF24E",
+      "wallMs": 1734,
+      "nebius": {
+        "mode": "live",
+        "extraction": "model",
+        "model": "nvidia/Nemotron-3.5-Super-VL",
+        "latencyMs": 844,
+        "tokensPerSec": 297.4,
+        "finishReason": "stop"
+      },
+      "luxor": {
+        "mode": "luxor-sandbox",
+        "exitCode": 0,
+        "durationMs": 605,
+        "sandboxId": "01a2955b-e15f-7df1-9022-8a631cb2ff6d",
+        "digest": "e2bff29163f4acfd"
+      }
+    },
+    {
+      "id": "ba-uk261",
+      "expected": "£520",
+      "status": 200,
+      "payout": "£520",
+      "payoutMatches": true,
+      "jurisdiction": "United Kingdom (UK261)",
+      "caseId": "CS-261220-DF0B294E",
+      "wallMs": 1807,
+      "nebius": {
+        "mode": "live",
+        "extraction": "model",
+        "model": "nvidia/Nemotron-3.5-Super-VL",
+        "latencyMs": 1048,
+        "tokensPerSec": 249,
+        "finishReason": "stop"
+      },
+      "luxor": {
+        "mode": "luxor-sandbox",
+        "exitCode": 0,
+        "durationMs": 471,
+        "sandboxId": "01a2955b-e869-7ba5-bc37-4fe9ac9cf722",
+        "digest": "388e43ccf373c988"
+      }
+    },
+    {
+      "id": "dl-usdot",
+      "expected": "$510",
+      "status": 200,
+      "payout": "$510",
+      "payoutMatches": true,
+      "jurisdiction": "United States (US DOT)",
+      "caseId": "CS-261220-B158F8A5",
+      "wallMs": 1722,
+      "nebius": {
+        "mode": "live",
+        "extraction": "model",
+        "model": "nvidia/Nemotron-3.5-Super-VL",
+        "latencyMs": 811,
+        "tokensPerSec": 297.2,
+        "finishReason": "stop"
+      },
+      "luxor": {
+        "mode": "luxor-sandbox",
+        "exitCode": 0,
+        "durationMs": 628,
+        "sandboxId": "01a2955b-ef18-7618-9677-82d168f6c8d9",
+        "digest": "9f9631650cb31b70"
+      }
+    },
+    {
+      "id": "ups-crushed",
+      "expected": "$124",
+      "status": 200,
+      "payout": "$124",
+      "payoutMatches": true,
+      "jurisdiction": "Carrier Tariff + FTC 16 CFR Part 435",
+      "caseId": "CS-261220-8D8C9AC5",
+      "wallMs": 1622,
+      "nebius": {
+        "mode": "live",
+        "extraction": "model",
+        "model": "nvidia/Nemotron-3.5-Super-VL",
+        "latencyMs": 849,
+        "tokensPerSec": 307.4,
+        "finishReason": "stop"
+      },
+      "luxor": {
+        "mode": "luxor-sandbox",
+        "exitCode": 0,
+        "durationMs": 476,
+        "sandboxId": "01a2955b-f56c-79e4-a560-ccf7a01244d7",
+        "digest": "d7e1121d49b5855a"
+      }
+    },
+    {
+      "id": "hotel-junk-fee",
+      "expected": "$148",
+      "status": 200,
+      "payout": "$148",
+      "payoutMatches": true,
+      "jurisdiction": "US Federal (FTC Section 5 + FCBA)",
+      "caseId": "CS-261220-599BECF2",
+      "wallMs": 1605,
+      "nebius": {
+        "mode": "live",
+        "extraction": "model",
+        "model": "nvidia/Nemotron-3.5-Super-VL",
+        "latencyMs": 826,
+        "tokensPerSec": 305.1,
+        "finishReason": "stop"
+      },
+      "luxor": {
+        "mode": "luxor-sandbox",
+        "exitCode": 0,
+        "durationMs": 488,
+        "sandboxId": "01a2955b-fba7-7e7f-8a1d-d28c50f79c61",
+        "digest": "76565f0711f10aec"
+      }
+    },
+    {
+      "id": "lh-eu261",
+      "expected": "€600",
+      "status": 200,
+      "payout": "€600",
+      "payoutMatches": true,
+      "jurisdiction": "European Union / EEA (EU261)",
+      "caseId": "CS-261220-2AADAD3D",
+      "wallMs": 1575,
+      "nebius": {
+        "mode": "live",
+        "extraction": "model",
+        "model": "nvidia/Nemotron-3.5-Super-VL",
+        "latencyMs": 802,
+        "tokensPerSec": 294.3,
+        "finishReason": "stop"
+      },
+      "luxor": {
+        "mode": "luxor-sandbox",
+        "exitCode": 0,
+        "durationMs": 478,
+        "sandboxId": "01a2955c-01d7-7fbd-b157-24082de295a2",
+        "digest": "43c57837f405489c"
+      }
+    },
+    {
+      "id": "ba-lost-bag",
+      "expected": "$450",
+      "status": 200,
+      "payout": "$450",
+      "payoutMatches": true,
+      "jurisdiction": "Montreal Convention + US DOT 14 CFR Part 259",
+      "caseId": "CS-261220-49C0FEF1",
+      "wallMs": 1996,
+      "nebius": {
+        "mode": "live",
+        "extraction": "model",
+        "model": "nvidia/Nemotron-3.5-Super-VL",
+        "latencyMs": 1052,
+        "tokensPerSec": 238.6,
+        "finishReason": "stop"
+      },
+      "luxor": {
+        "mode": "luxor-sandbox",
+        "exitCode": 0,
+        "durationMs": 602,
+        "sandboxId": "01a2955c-0978-742c-8b41-2e6858fc1110",
+        "digest": "e2bff29163f4acfd"
+      }
+    },
+    {
+      "id": "ba-uk261",
+      "expected": "£520",
+      "status": 200,
+      "payout": "£520",
+      "payoutMatches": true,
+      "jurisdiction": "United Kingdom (UK261)",
+      "caseId": "CS-261220-E7E9A2DF",
+      "wallMs": 1865,
+      "nebius": {
+        "mode": "live",
+        "extraction": "model",
+        "model": "nvidia/Nemotron-3.5-Super-VL",
+        "latencyMs": 1056,
+        "tokensPerSec": 247.2,
+        "finishReason": "stop"
+      },
+      "luxor": {
+        "mode": "luxor-sandbox",
+        "exitCode": 0,
+        "durationMs": 514,
+        "sandboxId": "01a2955c-10ca-75e1-9749-9b0ab061124f",
+        "digest": "388e43ccf373c988"
+      }
+    },
+    {
+      "id": "dl-usdot",
+      "expected": "$510",
+      "status": 200,
+      "payout": "$510",
+      "payoutMatches": true,
+      "jurisdiction": "United States (US DOT)",
+      "caseId": "CS-261220-3A9F92D8",
+      "wallMs": 1942,
+      "nebius": {
+        "mode": "live",
+        "extraction": "model",
+        "model": "nvidia/Nemotron-3.5-Super-VL",
+        "latencyMs": 1020,
+        "tokensPerSec": 236.3,
+        "finishReason": "stop"
+      },
+      "luxor": {
+        "mode": "luxor-sandbox",
+        "exitCode": 0,
+        "durationMs": 618,
+        "sandboxId": "01a2955c-1874-79d8-98ee-e0d5a19b80e9",
+        "digest": "9f9631650cb31b70"
+      }
+    },
+    {
+      "id": "ups-crushed",
+      "expected": "$124",
+      "status": 200,
+      "payout": "$124",
+      "payoutMatches": true,
+      "jurisdiction": "Carrier Tariff + FTC 16 CFR Part 435",
+      "caseId": "CS-261220-3BFE9FF7",
+      "wallMs": 1781,
+      "nebius": {
+        "mode": "live",
+        "extraction": "model",
+        "model": "nvidia/Nemotron-3.5-Super-VL",
+        "latencyMs": 844,
+        "tokensPerSec": 309.2,
+        "finishReason": "stop"
+      },
+      "luxor": {
+        "mode": "luxor-sandbox",
+        "exitCode": 0,
+        "durationMs": 643,
+        "sandboxId": "01a2955c-1f58-7b91-9ccd-4eba7f08ac2a",
+        "digest": "d7e1121d49b5855a"
+      }
+    },
+    {
+      "id": "hotel-junk-fee",
+      "expected": "$148",
+      "status": 200,
+      "payout": "$148",
+      "payoutMatches": true,
+      "jurisdiction": "US Federal (FTC Section 5 + FCBA)",
+      "caseId": "CS-261220-8C6AC094",
+      "wallMs": 1767,
+      "nebius": {
+        "mode": "live",
+        "extraction": "model",
+        "model": "nvidia/Nemotron-3.5-Super-VL",
+        "latencyMs": 830,
+        "tokensPerSec": 303.6,
+        "finishReason": "stop"
+      },
+      "luxor": {
+        "mode": "luxor-sandbox",
+        "exitCode": 0,
+        "durationMs": 632,
+        "sandboxId": "01a2955c-2642-743e-9a19-93c75b4d0d5a",
+        "digest": "76565f0711f10aec"
+      }
+    },
+    {
+      "id": "lh-eu261",
+      "expected": "€600",
+      "status": 200,
+      "payout": "€600",
+      "payoutMatches": true,
+      "jurisdiction": "European Union / EEA (EU261)",
+      "caseId": "CS-261220-766007F3",
+      "wallMs": 1571,
+      "nebius": {
+        "mode": "live",
+        "extraction": "model",
+        "model": "nvidia/Nemotron-3.5-Super-VL",
+        "latencyMs": 803,
+        "tokensPerSec": 293.9,
+        "finishReason": "stop"
+      },
+      "luxor": {
+        "mode": "luxor-sandbox",
+        "exitCode": 0,
+        "durationMs": 484,
+        "sandboxId": "01a2955c-2c7e-7bb9-8954-1b882308bb1e",
+        "digest": "43c57837f405489c"
+      }
+    },
+    {
+      "id": "ba-lost-bag",
+      "expected": "$450",
+      "status": 200,
+      "payout": "$450",
+      "payoutMatches": true,
+      "jurisdiction": "Montreal Convention + US DOT 14 CFR Part 259",
+      "caseId": "CS-261220-C950D318",
+      "wallMs": 1978,
+      "nebius": {
+        "mode": "live",
+        "extraction": "model",
+        "model": "nvidia/Nemotron-3.5-Super-VL",
+        "latencyMs": 1040,
+        "tokensPerSec": 241.3,
+        "finishReason": "stop"
+      },
+      "luxor": {
+        "mode": "luxor-sandbox",
+        "exitCode": 0,
+        "durationMs": 651,
+        "sandboxId": "01a2955c-3428-7b34-9eff-7d1f0f89a771",
+        "digest": "e2bff29163f4acfd"
+      }
+    }
+  ],
+  "vague": [
+    {
+      "text": "hello",
+      "status": 200,
+      "askedForDetails": true,
+      "inventedPayout": false,
+      "wallMs": 1059
+    },
+    {
+      "text": "my flight was late",
+      "status": 200,
+      "askedForDetails": true,
+      "inventedPayout": false,
+      "wallMs": 1126
+    }
+  ]
+}
