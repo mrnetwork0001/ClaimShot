@@ -1,0 +1,46 @@
+{
+  "source": "https://claim-shot.vercel.app/api/stats",
+  "ok": true,
+  "readAt": "2026-12-20T21:31:27.888Z",
+  "scope": "Latest 50 turns (capped list), both channels, including the team's own tests. Counts are a floor.",
+  "window": {
+    "oldest": "2026-12-20T07:14:20.824Z",
+    "newest": "2026-12-20T21:31:27.535Z"
+  },
+  "linq": {
+    "turns": 2,
+    "distinctSenders": 1,
+    "claimsIssued": 1,
+    "otherReplies": 1,
+    "serverLatencyMs": {
+      "n": 2,
+      "median": 87,
+      "p90": 2235,
+      "slowest": 2235
+    },
+    "claimLatencyMs": {
+      "n": 1,
+      "median": 2235,
+      "p90": 2235,
+      "slowest": 2235
+    }
+  },
+  "web": {
+    "turns": 48,
+    "distinctSenders": 48,
+    "claimsIssued": 41,
+    "otherReplies": 7,
+    "serverLatencyMs": {
+      "n": 48,
+      "median": 1693,
+      "p90": 2611,
+      "slowest": 3430
+    },
+    "claimLatencyMs": {
+      "n": 41,
+      "median": 1806,
+      "p90": 2611,
+      "slowest": 3430
+    }
+  }
+}
