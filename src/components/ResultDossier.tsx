@@ -103,7 +103,10 @@ export default function ResultDossier({
             <div className="min-w-0 space-y-2">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="font-mono text-[11px] uppercase tracking-wider text-lime">Case {record.caseId}</span>
-                <span className="rounded-full border border-lime/30 bg-lime/15 px-2.5 py-0.5 text-[11px] font-semibold text-lime">
+                <span
+                  className="animate-stamp rounded-full border border-lime/30 bg-lime/15 px-2.5 py-0.5 text-[11px] font-semibold text-lime"
+                  style={{ animationDelay: "0.25s" }}
+                >
                   {statutory.strength} STRENGTH
                 </span>
                 <span className="rounded-full bg-white/10 px-2.5 py-0.5 text-[11px] text-cream/80">

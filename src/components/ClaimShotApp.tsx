@@ -6,6 +6,7 @@ import Header from "@/components/Header";
 import Hero from "@/components/Hero";
 import { Faq, Footer, HowItWorks, RecoveryCards } from "@/components/Landing";
 import ResultDossier from "@/components/ResultDossier";
+import Reveal from "@/components/Reveal";
 import TurnsMirror from "@/components/TurnsMirror";
 import Workbench from "@/components/Workbench";
 import type { SampleCase } from "@/lib/samples";
@@ -176,24 +177,28 @@ export default function ClaimShotApp({
       <Header smsHref={smsHref} />
       <main>
         <Hero smsHref={smsHref} linqPhoneE164={linqPhoneE164} onQuickSample={handlePickSample} />
-        <RecoveryCards onQuickSample={handlePickSample} />
+        <Reveal>
+          <RecoveryCards onQuickSample={handlePickSample} />
+        </Reveal>
 
-        <Workbench
-          category={category}
-          onCategoryChange={setCategory}
-          text={text}
-          onTextChange={setText}
-          claimantName={claimantName}
-          onClaimantNameChange={setClaimantName}
-          imageDataUrl={imageDataUrl}
-          imageName={imageName}
-          onImageSelect={handleImageSelect}
-          onClearImage={clearImage}
-          loading={loading}
-          error={error}
-          onAnalyze={() => void handleAnalyze()}
-          onPickSample={handlePickSample}
-        />
+        <Reveal>
+          <Workbench
+            category={category}
+            onCategoryChange={setCategory}
+            text={text}
+            onTextChange={setText}
+            claimantName={claimantName}
+            onClaimantNameChange={setClaimantName}
+            imageDataUrl={imageDataUrl}
+            imageName={imageName}
+            onImageSelect={handleImageSelect}
+            onClearImage={clearImage}
+            loading={loading}
+            error={error}
+            onAnalyze={() => void handleAnalyze()}
+            onPickSample={handlePickSample}
+          />
+        </Reveal>
 
         <div ref={resultRef} className="mx-auto max-w-7xl space-y-6 px-2 pb-8 sm:px-3">
           {record && (
@@ -210,15 +215,21 @@ export default function ClaimShotApp({
           )}
         </div>
 
-        <HowItWorks phone={linqPhoneE164} />
+        <Reveal>
+          <HowItWorks phone={linqPhoneE164} />
+        </Reveal>
 
-        <section id="turns" className="scroll-mt-16 bg-cream py-8 sm:py-10">
-          <div className="mx-auto max-w-7xl px-2 sm:px-3">
-            <TurnsMirror turns={turns} />
-          </div>
-        </section>
+        <Reveal>
+          <section id="turns" className="scroll-mt-16 bg-cream py-8 sm:py-10">
+            <div className="mx-auto max-w-7xl px-2 sm:px-3">
+              <TurnsMirror turns={turns} />
+            </div>
+          </section>
+        </Reveal>
 
-        <Faq />
+        <Reveal>
+          <Faq />
+        </Reveal>
       </main>
       <Footer />
       <BottomTabs hasResult={Boolean(record)} />

@@ -15,18 +15,20 @@ export default function Header({ smsHref }: { smsHref: string }) {
         </a>
 
         <nav className="hidden items-center gap-7 text-sm font-medium text-ink/70 md:flex">
-          <a href="#recover" className="transition hover:text-ink">
-            What you can recover
-          </a>
-          <a href="#how" className="transition hover:text-ink">
-            How it works
-          </a>
-          <a href="#check" className="transition hover:text-ink">
-            Check a claim
-          </a>
-          <a href="#faq" className="transition hover:text-ink">
-            FAQ
-          </a>
+          {[
+            { href: "#recover", label: "What you can recover" },
+            { href: "#how", label: "How it works" },
+            { href: "#check", label: "Check a claim" },
+            { href: "#faq", label: "FAQ" },
+          ].map((link) => (
+            <a
+              key={link.href}
+              href={link.href}
+              className="relative py-1 transition hover:text-ink after:absolute after:inset-x-0 after:bottom-0 after:h-px after:origin-left after:scale-x-0 after:bg-pine after:transition-transform after:duration-300 hover:after:scale-x-100"
+            >
+              {link.label}
+            </a>
+          ))}
         </nav>
 
         <a

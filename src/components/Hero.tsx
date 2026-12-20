@@ -9,6 +9,17 @@ import {
 } from "lucide-react";
 import { SAMPLE_CASES, type SampleCase } from "@/lib/samples";
 
+const STATUTES = [
+  "EU261 · Regulation (EC) 261/2004",
+  "UK261 · Air Passenger Rights 2019",
+  "US DOT · 14 CFR Part 259",
+  "US DOT · 14 CFR Part 250",
+  "Montreal Convention · Art. 17 / 19 / 22",
+  "FTC · 16 CFR Part 435",
+  "FCBA · 15 U.S.C. § 1666",
+  "FTC Act · Section 5",
+];
+
 const STATS = [
   { value: "£520", label: "UK261 long-haul payout" },
   { value: "$2,000", label: "Montreal baggage cap" },
@@ -28,8 +39,8 @@ export default function Hero({
   return (
     <section id="top" className="relative overflow-hidden bg-ink text-cream">
       <div className="absolute inset-0 bg-grid" />
-      <div className="absolute -left-40 -top-40 h-[34rem] w-[34rem] rounded-full bg-pine/40 blur-3xl" />
-      <div className="absolute -bottom-56 -right-32 h-[30rem] w-[30rem] rounded-full bg-lime/10 blur-3xl" />
+      <div className="animate-drift absolute -left-40 -top-40 h-[34rem] w-[34rem] rounded-full bg-pine/40 blur-3xl will-change-transform" />
+      <div className="animate-drift absolute -bottom-56 -right-32 h-[30rem] w-[30rem] rounded-full bg-lime/10 blur-3xl [animation-delay:-9s] will-change-transform" />
 
       <div className="relative mx-auto grid max-w-7xl gap-10 px-2 pb-8 pt-8 sm:px-3 sm:pb-10 sm:pt-10 lg:grid-cols-12 lg:items-center">
         <div className="lg:col-span-7">
@@ -110,10 +121,14 @@ export default function Hero({
             Nebius live · 412 ms
           </div>
 
-          <div className="rotate-1 rounded-3xl border border-ink/10 bg-paper p-6 text-ink shadow-2xl shadow-black/40 transition hover:rotate-0">
+          <div className="animate-sway relative overflow-hidden rounded-3xl border border-ink/10 bg-paper p-6 text-ink shadow-2xl shadow-black/40 will-change-transform hover:[animation-play-state:paused]">
+            <span aria-hidden="true" className="scan-line animate-scan pointer-events-none absolute inset-0 z-10" />
             <div className="flex items-center justify-between">
               <span className="font-mono text-[11px] uppercase tracking-wider text-ink/50">Verified payout</span>
-              <span className="inline-flex items-center gap-1 rounded-full bg-pine/10 px-2 py-0.5 text-[11px] font-semibold text-pine">
+              <span
+                className="animate-stamp inline-flex items-center gap-1 rounded-full bg-pine/10 px-2 py-0.5 text-[11px] font-semibold text-pine"
+                style={{ animationDelay: "0.45s" }}
+              >
                 <BadgeCheck className="h-3 w-3" />
                 HIGH STRENGTH
               </span>
@@ -163,6 +178,27 @@ export default function Hero({
               <div className="mt-1 text-[11px] uppercase tracking-wider text-cream/50">{s.label}</div>
             </div>
           ))}
+        </div>
+      </div>
+
+      {/* Statute ticker */}
+      <div className="relative border-t border-white/10 py-3">
+        <div className="fade-x overflow-hidden">
+          <div className="animate-marquee flex w-max will-change-transform hover:[animation-play-state:paused]">
+            {[0, 1].map((copy) => (
+              <div key={copy} className="flex shrink-0 items-center gap-8 pr-8" aria-hidden={copy === 1}>
+                {STATUTES.map((s) => (
+                  <span
+                    key={s}
+                    className="inline-flex items-center gap-8 whitespace-nowrap font-mono text-[11px] uppercase tracking-wider text-cream/45"
+                  >
+                    {s}
+                    <span className="h-1 w-1 rounded-full bg-lime/70" />
+                  </span>
+                ))}
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     </section>
