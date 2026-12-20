@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { sendLinqReply, verifyStandardWebhook } from "@/lib/linq";
 import { runClaimOperator } from "@/lib/operator";
-import { getStore, isDuplicateWebhook } from "@/lib/store";
+import { isDuplicateWebhook, markOptIn } from "@/lib/store";
 
 /**
  * Linq webhook payload. Supports the 2026-02-03 (v2) shape:
@@ -25,6 +25,8 @@ interface LinqWebhookPayload {
     reconciled_at?: string;
   };
 }
+
+export const maxDuration = 30;
 
 export async function POST(req: NextRequest) {
   const rawBody = await req.text();
@@ -52,7 +54,7 @@ export async function POST(req: NextRequest) {
   }
 
   const dedupId = req.headers.get("webhook-id") || payload.event_id || "";
-  if (dedupId && isDuplicateWebhook(dedupId)) {
+  if (dedupId && (await isDuplicateWebhook(dedupId))) {
     return NextResponse.json({ ok: true, ignored: "duplicate_delivery" });
   }
 
@@ -97,9 +99,8 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: true, ignored: "empty_message" });
   }
 
-  const store = getStore();
   if (/^start$/i.test(trimmed)) {
-    store.optedInChats.add(chatId);
+    await markOptIn(chatId);
     const welcome =
       "ClaimShot ready. Text your delayed flight (e.g. 'BA117 LHR->JFK 4.5h delay'), crushed package (UPS/FedEx/USPS + value), or surprise junk fee. I'll calculate your exact legal payout & build your PDF demand packet in <10s.";
     const dispatch = await sendLinqReply({ chatId, toPhone: data.from, text: welcome });

@@ -44,13 +44,13 @@ export async function runClaimOperator(params: {
     luxor,
   };
 
-  saveClaim(record);
+  await saveClaim(record);
 
   const senderHash = hashPersonId(params.senderId || `web-${caseId}`);
   const appUrl = (process.env.NEXT_PUBLIC_APP_URL || "").replace(/\/$/, "");
   const claimLink = appUrl ? ` ${appUrl}/claim/${caseId}` : "";
 
-  recordTurn({
+  await recordTurn({
     id: `turn-${caseId}`,
     timestamp: record.createdAt,
     channel: params.channel,

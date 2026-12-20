@@ -3,7 +3,7 @@ import { redactPii } from "@/lib/linq";
 import { getRecentTurns } from "@/lib/store";
 
 export async function GET() {
-  const turns = getRecentTurns(5).map((t) => ({
+  const turns = (await getRecentTurns(5)).map((t) => ({
     ...t,
     userText: redactPii(t.userText),
     assistantText: redactPii(t.assistantText),

@@ -12,7 +12,7 @@ import { getClaim } from "@/lib/store";
 
 export default async function ShareableClaimPage({ params }: { params: Promise<{ caseId: string }> }) {
   const { caseId } = await params;
-  const record = getClaim(caseId);
+  const record = await getClaim(caseId);
 
   if (!record) {
     return (

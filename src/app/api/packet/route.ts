@@ -8,7 +8,7 @@ export async function GET(req: NextRequest) {
   if (!caseId) {
     return NextResponse.json({ ok: false, error: "Missing caseId query parameter" }, { status: 400 });
   }
-  const record = getClaim(caseId);
+  const record = await getClaim(caseId);
   if (!record) {
     return NextResponse.json({ ok: false, error: "Claim record not found (ephemeral server memory)" }, { status: 404 });
   }
