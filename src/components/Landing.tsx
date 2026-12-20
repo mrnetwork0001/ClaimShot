@@ -1,3 +1,6 @@
+"use client";
+
+import { useState } from "react";
 import {
   Cpu,
   FileText,
@@ -9,6 +12,7 @@ import {
   ShieldCheck,
   Terminal,
 } from "lucide-react";
+import PhonePreview from "@/components/PhonePreview";
 import { SAMPLE_CASES, type SampleCase } from "@/lib/samples";
 
 const RECOVERY_CARDS = [
@@ -43,7 +47,7 @@ const RECOVERY_CARDS = [
 
 export function RecoveryCards({ onQuickSample }: { onQuickSample: (s: SampleCase) => void }) {
   return (
-    <section id="recover" className="bg-cream py-10 sm:py-12">
+    <section id="recover" className="scroll-mt-16 bg-cream py-10 sm:py-12">
       <div className="mx-auto max-w-7xl px-2 sm:px-3">
         <div className="max-w-2xl">
           <div className="text-xs font-semibold uppercase tracking-[0.18em] text-pine">Three ways to get paid</div>
@@ -63,21 +67,21 @@ export function RecoveryCards({ onQuickSample }: { onQuickSample: (s: SampleCase
             return (
               <article
                 key={card.title}
-                className="group flex flex-col rounded-2xl border border-ink/10 bg-paper p-6 shadow-sm transition hover:-translate-y-0.5 hover:border-pine/30 hover:shadow-md"
+                className="flex flex-col rounded-3xl border border-ink/10 bg-paper p-6 shadow-sm transition hover:-translate-y-0.5 hover:border-pine/30 hover:shadow-md"
               >
                 <div className="flex items-center justify-between">
-                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-ink text-lime">
+                  <span className="flex h-11 w-11 items-center justify-center rounded-full bg-ink text-lime">
                     <Icon className="h-5 w-5" />
                   </span>
                   <span className="text-[11px] font-semibold uppercase tracking-wider text-ink/40">{card.kicker}</span>
                 </div>
                 <h3 className="mt-4 font-display text-xl font-semibold text-ink">{card.title}</h3>
                 <p className="mt-2 flex-1 text-sm leading-relaxed text-ink/65">{card.body}</p>
-                <div className="mt-4 rounded-lg bg-cream px-3 py-2 font-mono text-[11px] text-ink/60">{card.statute}</div>
+                <div className="mt-4 rounded-2xl bg-cream px-3 py-2 font-mono text-[11px] text-ink/60">{card.statute}</div>
                 <button
                   type="button"
                   onClick={() => onQuickSample(sample)}
-                  className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-pine transition group-hover:gap-2.5"
+                  className="mt-4 inline-flex min-h-11 items-center justify-center rounded-full border border-pine/30 px-4 py-2 text-sm font-semibold text-pine transition hover:bg-pine/5"
                 >
                   {card.cta}
                 </button>
@@ -114,9 +118,9 @@ const STEPS = [
   },
 ];
 
-export function HowItWorks() {
+export function HowItWorks({ phone }: { phone: string }) {
   return (
-    <section id="how" className="border-y border-ink/10 bg-paper py-10 sm:py-12">
+    <section id="how" className="scroll-mt-16 border-y border-ink/10 bg-paper py-10 sm:py-12">
       <div className="mx-auto max-w-7xl px-2 sm:px-3">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div className="max-w-2xl">
@@ -135,10 +139,10 @@ export function HowItWorks() {
           {STEPS.map((step) => {
             const Icon = step.icon;
             return (
-              <div key={step.n} className="relative rounded-2xl border border-ink/10 bg-cream p-6">
+              <div key={step.n} className="rounded-3xl border border-ink/10 bg-cream p-6">
                 <div className="flex items-center justify-between">
                   <span className="font-mono text-xs font-semibold text-pine">{step.n}</span>
-                  <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-ink text-lime">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-full bg-ink text-lime">
                     <Icon className="h-4 w-4" />
                   </span>
                 </div>
@@ -150,32 +154,43 @@ export function HowItWorks() {
           })}
         </div>
 
-        <div className="mt-6 grid gap-4 rounded-2xl bg-ink p-6 text-cream sm:grid-cols-3 sm:p-6">
-          <div className="flex items-start gap-3">
-            <MessageSquare className="mt-0.5 h-4 w-4 shrink-0 text-lime" />
-            <div>
-              <div className="text-sm font-semibold">Linq — One Text Away</div>
-              <p className="mt-1 text-xs leading-relaxed text-cream/60">
-                Main challenge. A real phone number your agent answers on iMessage.
-              </p>
-            </div>
+        <div className="mt-6 grid items-center gap-6 lg:grid-cols-12">
+          <div className="lg:col-span-5">
+            <PhonePreview phone={phone} />
           </div>
-          <div className="flex items-start gap-3">
-            <Cpu className="mt-0.5 h-4 w-4 shrink-0 text-lime" />
-            <div>
-              <div className="text-sm font-semibold">Nebius Token Factory</div>
-              <p className="mt-1 text-xs leading-relaxed text-cream/60">
-                Open-weight extraction with live model name, latency and tokens per second.
-              </p>
+          <div className="grid gap-4 rounded-3xl bg-ink p-6 text-cream sm:p-8 lg:col-span-7">
+            <div className="flex items-start gap-3">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/10 text-lime">
+                <MessageSquare className="h-4 w-4" />
+              </span>
+              <div>
+                <div className="text-sm font-semibold">Linq - One Text Away</div>
+                <p className="mt-1 text-xs leading-relaxed text-cream/60">
+                  Main challenge. A real phone number your agent answers on iMessage.
+                </p>
+              </div>
             </div>
-          </div>
-          <div className="flex items-start gap-3">
-            <Terminal className="mt-0.5 h-4 w-4 shrink-0 text-lime" />
-            <div>
-              <div className="text-sm font-semibold">Luxor Agent Cloud</div>
-              <p className="mt-1 text-xs leading-relaxed text-cream/60">
-                A Linux microVM that runs the verification and returns a digest.
-              </p>
+            <div className="flex items-start gap-3">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/10 text-lime">
+                <Cpu className="h-4 w-4" />
+              </span>
+              <div>
+                <div className="text-sm font-semibold">Nebius Token Factory</div>
+                <p className="mt-1 text-xs leading-relaxed text-cream/60">
+                  Open-weight extraction with live model name, latency and tokens per second.
+                </p>
+              </div>
+            </div>
+            <div className="flex items-start gap-3">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/10 text-lime">
+                <Terminal className="h-4 w-4" />
+              </span>
+              <div>
+                <div className="text-sm font-semibold">Luxor Agent Cloud</div>
+                <p className="mt-1 text-xs leading-relaxed text-cream/60">
+                  A Linux microVM that runs the verification and returns a digest.
+                </p>
+              </div>
             </div>
           </div>
         </div>
@@ -208,24 +223,42 @@ const FAQS = [
 ];
 
 export function Faq() {
+  const [open, setOpen] = useState<number | null>(null);
+
   return (
-    <section id="faq" className="bg-cream py-10 sm:py-12">
+    <section id="faq" className="scroll-mt-16 bg-cream py-10 sm:py-12">
       <div className="mx-auto max-w-4xl px-2 sm:px-3">
         <div className="text-xs font-semibold uppercase tracking-[0.18em] text-pine">Questions</div>
         <h2 className="mt-3 font-display text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
           The fine print, in plain words.
         </h2>
 
-        <div className="mt-4 divide-y divide-ink/10 rounded-2xl border border-ink/10 bg-paper">
-          {FAQS.map((item) => (
-            <details key={item.q} className="group px-5 py-4 sm:px-6">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-semibold text-ink">
-                {item.q}
-                <span className="text-lg font-normal text-pine transition group-open:rotate-45">+</span>
-              </summary>
-              <p className="mt-3 text-sm leading-relaxed text-ink/65">{item.a}</p>
-            </details>
-          ))}
+        <div className="mt-4 divide-y divide-ink/10 overflow-hidden rounded-3xl border border-ink/10 bg-paper">
+          {FAQS.map((item, idx) => {
+            const isOpen = open === idx;
+            return (
+              <div key={item.q}>
+                <button
+                  type="button"
+                  aria-expanded={isOpen}
+                  onClick={() => setOpen(isOpen ? null : idx)}
+                  className="flex min-h-14 w-full items-center justify-between gap-4 px-5 py-4 text-left text-sm font-semibold text-ink sm:px-6"
+                >
+                  {item.q}
+                  <span
+                    className={`text-lg font-normal text-pine transition-transform duration-200 ${
+                      isOpen ? "rotate-45" : ""
+                    }`}
+                  >
+                    +
+                  </span>
+                </button>
+                {isOpen && (
+                  <p className="animate-fade-in px-5 pb-5 text-sm leading-relaxed text-ink/65 sm:px-6">{item.a}</p>
+                )}
+              </div>
+            );
+          })}
         </div>
       </div>
     </section>
@@ -238,7 +271,7 @@ export function Footer() {
       <div className="mx-auto flex max-w-7xl flex-col gap-6 px-2 sm:px-3 md:flex-row md:items-start md:justify-between">
         <div className="max-w-md">
           <div className="flex items-center gap-2.5">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-cream/10 text-lime">
+            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-cream/10 text-lime">
               <Scale className="h-4 w-4" />
             </span>
             <span className="font-display text-lg font-semibold">ClaimShot</span>

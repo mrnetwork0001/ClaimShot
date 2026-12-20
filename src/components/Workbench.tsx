@@ -95,7 +95,7 @@ export default function Workbench({
           </span>
         </div>
 
-        <div className="mt-4 overflow-hidden rounded-2xl border border-ink/10 bg-paper shadow-sm">
+        <div className="mt-4 overflow-hidden rounded-3xl border border-ink/10 bg-paper shadow-sm">
           {/* Category tabs */}
           <div className="flex flex-wrap items-center gap-2 border-b border-ink/10 bg-cream/60 px-5 py-4 sm:px-6">
             {CATEGORIES.map((c) => {
@@ -106,7 +106,7 @@ export default function Workbench({
                   key={c.id}
                   type="button"
                   onClick={() => onCategoryChange(c.id)}
-                  className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold transition sm:text-sm ${
+                  className={`inline-flex min-h-10 items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold transition sm:text-sm ${
                     active
                       ? "bg-ink text-cream shadow-sm"
                       : "border border-ink/10 bg-paper text-ink/70 hover:border-pine/30 hover:text-ink"
@@ -153,7 +153,7 @@ export default function Workbench({
                   onChange={(e) => onTextChange(e.target.value)}
                   rows={5}
                   placeholder="Example: Delta DL402 JFK to LAX delayed 4 hours on 2026-12-19, ticket cost $510, declined rebooking..."
-                  className="w-full resize-y rounded-xl border border-ink/15 bg-cream/50 px-4 py-3 text-sm text-ink placeholder:text-ink/35 focus:border-pine focus:bg-paper focus:outline-none focus:ring-2 focus:ring-pine/15"
+                  className="w-full resize-y rounded-2xl border border-ink/15 bg-cream/50 px-4 py-3 text-sm text-ink placeholder:text-ink/35 focus:border-pine focus:bg-paper focus:outline-none focus:ring-2 focus:ring-pine/15"
                 />
               </div>
 
@@ -170,8 +170,8 @@ export default function Workbench({
                     type="text"
                     value={claimantName}
                     onChange={(e) => onClaimantNameChange(e.target.value)}
-                    placeholder="Optional — e.g. Alex Rivera"
-                    className="w-full rounded-xl border border-ink/15 bg-cream/50 px-3.5 py-2.5 text-sm text-ink placeholder:text-ink/35 focus:border-pine focus:bg-paper focus:outline-none focus:ring-2 focus:ring-pine/15"
+                    placeholder="Optional - e.g. Alex Rivera"
+                    className="w-full rounded-2xl border border-ink/15 bg-cream/50 px-3.5 py-2.5 text-sm text-ink placeholder:text-ink/35 focus:border-pine focus:bg-paper focus:outline-none focus:ring-2 focus:ring-pine/15"
                   />
                 </div>
 
@@ -180,7 +180,7 @@ export default function Workbench({
                     Screenshot or photo (optional)
                   </span>
                   {imageDataUrl ? (
-                    <div className="relative overflow-hidden rounded-xl border border-ink/15 bg-cream">
+                    <div className="relative overflow-hidden rounded-2xl border border-ink/15 bg-cream">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src={imageDataUrl} alt={imageName || "Attached evidence"} className="h-24 w-full object-cover" />
                       <button
@@ -194,7 +194,7 @@ export default function Workbench({
                       <div className="truncate px-2.5 py-1.5 text-[11px] text-ink/60">{imageName}</div>
                     </div>
                   ) : (
-                    <label className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-ink/20 bg-cream/50 px-3 py-3.5 text-xs font-medium text-ink/60 transition hover:border-pine/50 hover:bg-pine/5">
+                    <label className="flex cursor-pointer items-center justify-center gap-2 rounded-2xl border border-dashed border-ink/20 bg-cream/50 px-3 py-3.5 text-xs font-medium text-ink/60 transition hover:border-pine/50 hover:bg-pine/5">
                       <Upload className="h-3.5 w-3.5" />
                       <span>Attach delay SMS or box photo</span>
                       <input
@@ -213,14 +213,14 @@ export default function Workbench({
             </div>
 
             {error && (
-              <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-medium text-red-800">
+              <div className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-medium text-red-800">
                 {error}
               </div>
             )}
 
             {/* Loading pipeline */}
             {loading && (
-              <div className="animate-fade-in grid gap-2 rounded-xl border border-ink/10 bg-ink p-4 text-cream sm:grid-cols-3">
+              <div className="animate-fade-in grid gap-2 rounded-3xl border border-ink/10 bg-ink p-4 text-cream sm:grid-cols-3">
                 {PIPELINE_STEPS.map((step, idx) => {
                   const Icon = step.icon;
                   const done = idx < progressStep;
@@ -259,7 +259,7 @@ export default function Workbench({
                 type="button"
                 disabled={loading}
                 onClick={onAnalyze}
-                className="inline-flex items-center gap-2 rounded-xl bg-ink px-6 py-3 text-sm font-semibold text-cream shadow-sm transition hover:bg-ink-soft disabled:cursor-not-allowed disabled:opacity-60"
+                className="inline-flex min-h-12 items-center gap-2 rounded-full bg-ink px-6 py-3 text-sm font-semibold text-cream shadow-sm transition hover:bg-ink-soft disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {loading ? (
                   <>

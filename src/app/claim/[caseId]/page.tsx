@@ -17,8 +17,8 @@ export default async function ShareableClaimPage({ params }: { params: Promise<{
   if (!record) {
     return (
       <main className="flex min-h-screen items-center justify-center bg-cream p-6">
-        <div className="w-full max-w-md space-y-4 rounded-2xl border border-ink/10 bg-paper p-7 text-center shadow-sm">
-          <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-xl bg-ink text-lime">
+        <div className="w-full max-w-md space-y-4 rounded-3xl border border-ink/10 bg-paper p-7 text-center shadow-sm">
+          <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-ink text-lime">
             <Scale className="h-5 w-5" />
           </div>
           <h1 className="font-display text-xl font-semibold text-ink">Case {caseId} is no longer in memory</h1>
@@ -28,7 +28,7 @@ export default async function ShareableClaimPage({ params }: { params: Promise<{
           </p>
           <Link
             href="/"
-            className="inline-flex items-center gap-2 rounded-xl bg-ink px-4 py-2.5 text-sm font-semibold text-cream transition hover:bg-ink-soft"
+            className="inline-flex min-h-11 items-center gap-2 rounded-full bg-ink px-4 py-2.5 text-sm font-semibold text-cream transition hover:bg-ink-soft"
           >
             <ArrowLeft className="h-4 w-4 text-lime" />
             Check your flight, parcel, or bill
@@ -51,7 +51,7 @@ export default async function ShareableClaimPage({ params }: { params: Promise<{
           Back to ClaimShot
         </Link>
 
-        <div className="overflow-hidden rounded-2xl bg-ink text-cream shadow-md">
+        <div className="overflow-hidden rounded-3xl bg-ink text-cream shadow-md">
           <div className="bg-grid space-y-4 p-6 sm:p-8">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="font-mono text-[11px] uppercase tracking-wider text-lime">
@@ -72,7 +72,7 @@ export default async function ShareableClaimPage({ params }: { params: Promise<{
             <div className="flex flex-wrap gap-3 pt-2">
               <a
                 href={`/api/packet?caseId=${encodeURIComponent(record.caseId)}`}
-                className="inline-flex items-center gap-2 rounded-xl bg-lime px-4 py-2.5 text-sm font-semibold text-ink transition hover:bg-lime/90"
+                className="inline-flex min-h-11 items-center gap-2 rounded-full bg-lime px-4 py-2.5 text-sm font-semibold text-ink transition hover:bg-lime/90"
               >
                 <Download className="h-4 w-4" />
                 Download PDF packet
@@ -81,7 +81,7 @@ export default async function ShareableClaimPage({ params }: { params: Promise<{
                 href={statutory.portalUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-xl bg-cream px-4 py-2.5 text-sm font-semibold text-ink transition hover:bg-white"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-cream px-4 py-2.5 text-sm font-semibold text-ink transition hover:bg-white"
               >
                 {statutory.portalName}
                 <ArrowUpRight className="h-4 w-4" />
@@ -90,14 +90,14 @@ export default async function ShareableClaimPage({ params }: { params: Promise<{
           </div>
         </div>
 
-        <div className="rounded-2xl border border-ink/10 bg-paper p-5 sm:p-6">
+        <div className="rounded-3xl border border-ink/10 bg-paper p-5 sm:p-6">
           <div className="flex items-center gap-2">
             <FileText className="h-4 w-4 text-pine" />
             <h2 className="text-sm font-semibold text-ink">Why this amount</h2>
           </div>
           <div className="mt-3 space-y-2.5">
             {statutory.breakdown.map((item, idx) => (
-              <div key={idx} className="rounded-xl border border-ink/10 bg-cream/60 p-3.5">
+              <div key={idx} className="rounded-2xl border border-ink/10 bg-cream/60 p-3.5">
                 <div className="flex items-start justify-between gap-3 text-sm font-semibold text-ink">
                   <span>{item.label}</span>
                   <span className="shrink-0 font-mono text-pine">
@@ -118,7 +118,7 @@ export default async function ShareableClaimPage({ params }: { params: Promise<{
           </ul>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-ink/10 bg-paper p-5">
+        <div className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-ink/10 bg-paper p-5">
           <div className="flex items-center gap-3">
             <ShieldCheck className="h-5 w-5 shrink-0 text-pine" />
             <div className="text-xs leading-relaxed text-ink/65">
@@ -130,7 +130,7 @@ export default async function ShareableClaimPage({ params }: { params: Promise<{
           </div>
           <Link
             href="/"
-            className="shrink-0 rounded-lg bg-ink px-3.5 py-2 text-xs font-semibold text-cream transition hover:bg-ink-soft"
+            className="shrink-0 min-h-10 rounded-full bg-ink px-4 py-2 text-xs font-semibold text-cream transition hover:bg-ink-soft"
           >
             Check mine
           </Link>

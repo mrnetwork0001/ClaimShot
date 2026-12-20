@@ -96,7 +96,7 @@ export function evaluateClaim(claim: ExtractedClaim): StatutoryResult {
       const breakdown: LineItemBreakdown[] = [
         { label: "Montreal Convention Baggage Liability (Art. 17/19/22)", amount: requested, currency: "USD", basis: "Up to 1,519 SDR (~$2,000) for verified essential replacements or damage" },
       ];
-      const demandSubject = `Formal Baggage Compensation Claim — ${claim.carrierOrMerchant} ${claim.referenceNumber} (${incidentDate})`;
+      const demandSubject = `Formal Baggage Compensation Claim - ${claim.carrierOrMerchant} ${claim.referenceNumber} (${incidentDate})`;
       const demandLetter = [
         `Date: ${new Date().toISOString().slice(0, 10)}`,
         `To: ${claim.carrierOrMerchant} Baggage & Customer Relations`,
@@ -189,7 +189,7 @@ export function evaluateClaim(claim: ExtractedClaim): StatutoryResult {
         },
       ];
 
-      const demandSubject = `Formal ${ukApplies ? "UK261" : "EU261"} Statutory Compensation Claim — ${claim.carrierOrMerchant} ${claim.referenceNumber} (${incidentDate})`;
+      const demandSubject = `Formal ${ukApplies ? "UK261" : "EU261"} Statutory Compensation Claim - ${claim.carrierOrMerchant} ${claim.referenceNumber} (${incidentDate})`;
       const demandLetter = [
         `Date: ${new Date().toISOString().slice(0, 10)}`,
         `To: ${claim.carrierOrMerchant} Customer Relations / Legal Claims`,
@@ -202,7 +202,7 @@ export function evaluateClaim(claim: ExtractedClaim): StatutoryResult {
         `Facts: ${claim.summary}`,
         ``,
         eligible
-          ? `Because arrival was delayed by ${delayHours} hours (or disrupted without extraordinary circumstances), I am legally entitled to ${formatMoney(finalAmount, currency)} in direct bank/card payment — not a travel voucher.`
+          ? `Because arrival was delayed by ${delayHours} hours (or disrupted without extraordinary circumstances), I am legally entitled to ${formatMoney(finalAmount, currency)} in direct bank/card payment - not a travel voucher.`
           : `Even if extraordinary circumstances are asserted, Article 9 Right to Care requires full reimbursement of reasonable meals, refreshments, and hotel/transfer receipts incurred during the delay.`,
         ``,
         `Please remit payment within 14 calendar days. If unresolved, I will escalate to the ${ukApplies ? "UK CAA / AviationADR" : "relevant National Enforcement Body (NEB)"} without further notice.`,
@@ -223,7 +223,7 @@ export function evaluateClaim(claim: ExtractedClaim): StatutoryResult {
         payoutDisplay: eligible ? formatMoney(finalAmount, currency) : `${formatMoney(0, currency)} (Care Receipts Only)`,
         secondaryRights: [
           "Article 9 Right to Care: meals, refreshments, hotel stay & airport transfers regardless of weather",
-          "Right to cash/bank transfer — you do NOT have to accept airline vouchers",
+          "Right to cash/bank transfer - you do NOT have to accept airline vouchers",
           "If delayed ≥5 hours, right to full ticket refund within 7 days if you choose not to travel",
         ],
         distanceKm: dist,
@@ -245,7 +245,7 @@ export function evaluateClaim(claim: ExtractedClaim): StatutoryResult {
           { day: "Day 28", title: ukApplies ? "Escalate to AviationADR / CEDR" : "Escalate to National Enforcement Body", action: "Free binding ADR resolution with zero commission." },
         ],
         smsSummary: eligible
-          ? `ClaimShot: Eligible for ${formatMoney(finalAmount, currency)} under ${ukApplies ? "UK261" : "EU261"} (${dist.toLocaleString()} km, ${delayHours}h delay). Reject vouchers—cash is legally required.`
+          ? `ClaimShot: Eligible for ${formatMoney(finalAmount, currency)} under ${ukApplies ? "UK261" : "EU261"} (${dist.toLocaleString()} km, ${delayHours}h delay). Reject vouchers-cash is legally required.`
           : `ClaimShot: Weather/ATC exempts fixed cash under ${ukApplies ? "UK261" : "EU261"}, but airline MUST reimburse meals & hotel under Art. 9 Right to Care.`,
         verificationDigest: digest,
       };
@@ -271,7 +271,7 @@ export function evaluateClaim(claim: ExtractedClaim): StatutoryResult {
       },
     ];
 
-    const demandSubject = `Formal US DOT ${isBumped ? "Denied Boarding" : "Automatic Cash Refund"} Demand — ${claim.carrierOrMerchant} ${claim.referenceNumber}`;
+    const demandSubject = `Formal US DOT ${isBumped ? "Denied Boarding" : "Automatic Cash Refund"} Demand - ${claim.carrierOrMerchant} ${claim.referenceNumber}`;
     const demandLetter = [
       `Date: ${new Date().toISOString().slice(0, 10)}`,
       `To: ${claim.carrierOrMerchant} Refunds & DOT Compliance`,
@@ -325,7 +325,7 @@ export function evaluateClaim(claim: ExtractedClaim): StatutoryResult {
         { day: "Day 14", title: "Credit Card Chargeback (Services Not Rendered)", action: "Dispute the charge with your card issuer attaching this PDF packet." },
       ],
       smsSummary: eligible
-        ? `ClaimShot: Eligible for ${formatMoney(payoutAmount, "USD")} under US DOT 14 CFR Part 259 (mandatory cash refund in 7 biz days—decline vouchers). PDF packet ready.`
+        ? `ClaimShot: Eligible for ${formatMoney(payoutAmount, "USD")} under US DOT 14 CFR Part 259 (mandatory cash refund in 7 biz days-decline vouchers). PDF packet ready.`
         : `ClaimShot: ${delayHours}h delay is below US DOT's ${thresholdHours}h auto-refund threshold, but check airline meal/hotel commitments & card trip-delay coverage.`,
       verificationDigest: digest,
     };
@@ -348,7 +348,7 @@ export function evaluateClaim(claim: ExtractedClaim): StatutoryResult {
           { label: "Shipping Charges Refund", amount: shipping, currency: "USD", basis: "Refundable alongside approved damage/loss claim." },
         ];
 
-    const demandSubject = `Formal ${claim.packageIssue === "lost" ? "Lost" : claim.packageIssue === "late_express" ? "Service Failure" : "Damaged"} Package Claim — ${claim.carrierOrMerchant} ${claim.referenceNumber}`;
+    const demandSubject = `Formal ${claim.packageIssue === "lost" ? "Lost" : claim.packageIssue === "late_express" ? "Service Failure" : "Damaged"} Package Claim - ${claim.carrierOrMerchant} ${claim.referenceNumber}`;
     const demandLetter = [
       `Date: ${new Date().toISOString().slice(0, 10)}`,
       `To: ${claim.carrierOrMerchant} Claims Department & Merchant Support`,
@@ -419,7 +419,7 @@ export function evaluateClaim(claim: ExtractedClaim): StatutoryResult {
     },
   ];
 
-  const demandSubject = `Formal Billing Error & Junk-Fee Refund Notice — ${claim.carrierOrMerchant} (${claim.referenceNumber})`;
+  const demandSubject = `Formal Billing Error & Junk-Fee Refund Notice - ${claim.carrierOrMerchant} (${claim.referenceNumber})`;
   const demandLetter = [
     `Date: ${new Date().toISOString().slice(0, 10)}`,
     `To: ${claim.carrierOrMerchant} Billing & Disputes Department`,

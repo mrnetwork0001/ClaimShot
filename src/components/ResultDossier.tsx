@@ -96,7 +96,8 @@ export default function ResultDossier({
   return (
     <section id="result" className="animate-fade-up scroll-mt-20 space-y-5">
       {/* Payout banner */}
-      <div className="overflow-hidden rounded-2xl bg-ink text-cream shadow-md">
+      <div className="overflow-hidden rounded-3xl bg-ink text-cream shadow-md">
+        <div className="perforation h-3 w-full bg-ink" aria-hidden="true" />
         <div className="bg-grid p-6 sm:p-8">
           <div className="flex flex-wrap items-start justify-between gap-6">
             <div className="min-w-0 space-y-2">
@@ -113,7 +114,7 @@ export default function ResultDossier({
                 {statutory.payoutDisplay}
               </div>
               <p className="max-w-2xl text-sm text-cream/70">
-                <span className="font-semibold text-cream">{statutory.statuteTitle}</span> — {statutory.statuteCitation}
+                <span className="font-semibold text-cream">{statutory.statuteTitle}</span> - {statutory.statuteCitation}
               </p>
             </div>
 
@@ -122,7 +123,7 @@ export default function ResultDossier({
                 type="button"
                 disabled={pdfLoading}
                 onClick={onDownloadPdf}
-                className="inline-flex items-center gap-2 rounded-xl bg-lime px-4 py-2.5 text-sm font-semibold text-ink transition hover:bg-lime/90 disabled:opacity-60"
+                className="inline-flex min-h-11 items-center gap-2 rounded-full bg-lime px-4 py-2.5 text-sm font-semibold text-ink transition hover:bg-lime/90 disabled:opacity-60"
               >
                 <Download className="h-4 w-4" />
                 {pdfLoading ? "Compiling PDF…" : "Download PDF packet"}
@@ -130,7 +131,7 @@ export default function ResultDossier({
               <button
                 type="button"
                 onClick={onCopyLetter}
-                className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/10 px-4 py-2.5 text-sm font-medium text-cream transition hover:bg-white/20"
+                className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/15 bg-white/10 px-4 py-2.5 text-sm font-medium text-cream transition hover:bg-white/20"
               >
                 {copiedLetter ? <Check className="h-4 w-4 text-lime" /> : <Copy className="h-4 w-4" />}
                 {copiedLetter ? "Copied letter" : "Copy demand email"}
@@ -139,7 +140,7 @@ export default function ResultDossier({
                 href={statutory.portalUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-xl bg-cream px-4 py-2.5 text-sm font-semibold text-ink transition hover:bg-white"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-cream px-4 py-2.5 text-sm font-semibold text-ink transition hover:bg-white"
               >
                 Open claim portal
                 <ArrowUpRight className="h-4 w-4" />
@@ -172,7 +173,7 @@ export default function ResultDossier({
 
       {/* Sponsor telemetry */}
       <div className="grid gap-4 md:grid-cols-2">
-        <div className="flex items-start justify-between gap-4 rounded-xl border border-ink/10 bg-paper p-4">
+        <div className="flex items-start justify-between gap-4 rounded-2xl border border-ink/10 bg-paper p-4">
           <div className="min-w-0 space-y-1">
             <div className="flex flex-wrap items-center gap-2">
               <Cpu className="h-4 w-4 text-pine" />
@@ -196,7 +197,7 @@ export default function ResultDossier({
           </div>
         </div>
 
-        <div className="flex items-start justify-between gap-4 rounded-xl border border-ink/10 bg-paper p-4">
+        <div className="flex items-start justify-between gap-4 rounded-2xl border border-ink/10 bg-paper p-4">
           <div className="min-w-0 space-y-1">
             <div className="flex flex-wrap items-center gap-2">
               <Terminal className="h-4 w-4 text-pine" />
@@ -228,7 +229,7 @@ export default function ResultDossier({
       <div className="grid gap-5 lg:grid-cols-12">
         {/* Demand letter */}
         <div className="space-y-5 lg:col-span-7">
-          <div className="rounded-2xl border border-ink/10 bg-paper p-5 sm:p-6">
+          <div className="rounded-3xl border border-ink/10 bg-paper p-5 sm:p-6">
             <div className="flex items-center justify-between border-b border-ink/10 pb-3">
               <div className="flex items-center gap-2">
                 <FileText className="h-4 w-4 text-pine" />
@@ -242,12 +243,12 @@ export default function ResultDossier({
                 {copiedLetter ? "Copied!" : "Copy text"}
               </button>
             </div>
-            <pre className="mt-4 max-h-[28rem] overflow-auto whitespace-pre-wrap rounded-xl border border-ink/10 bg-cream/60 p-4 font-sans text-xs leading-relaxed text-ink/80 sm:text-sm">
+            <pre className="mt-4 max-h-[28rem] overflow-auto whitespace-pre-wrap rounded-2xl border border-ink/10 bg-cream/60 p-4 font-sans text-xs leading-relaxed text-ink/80 sm:text-sm">
               {statutory.demandLetter}
             </pre>
           </div>
 
-          <div className="rounded-2xl border border-ink/10 bg-paper p-5 sm:p-6">
+          <div className="rounded-3xl border border-ink/10 bg-paper p-5 sm:p-6">
             <h3 className="text-[11px] font-semibold uppercase tracking-wider text-ink/50">
               What ClaimShot read from your message
             </h3>
@@ -258,7 +259,7 @@ export default function ResultDossier({
           </div>
 
           {stripePaymentLink && (
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-pine/20 bg-pine/5 p-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border border-pine/20 bg-pine/5 p-4">
               <div className="text-xs text-ink/75">
                 <span className="font-semibold text-ink">
                   Did ClaimShot help you recover {statutory.payoutDisplay}?
@@ -280,14 +281,14 @@ export default function ResultDossier({
 
         {/* Breakdown, checklist, escalation */}
         <div className="space-y-5 lg:col-span-5">
-          <div className="rounded-2xl border border-ink/10 bg-paper p-5">
+          <div className="rounded-3xl border border-ink/10 bg-paper p-5">
             <h3 className="text-[11px] font-semibold uppercase tracking-wider text-ink/50">
               Statutory breakdown
               {typeof statutory.distanceKm === "number" ? ` · ${statutory.distanceKm.toLocaleString()} km` : ""}
             </h3>
             <div className="mt-3 space-y-2.5">
               {statutory.breakdown.map((item, idx) => (
-                <div key={idx} className="rounded-xl border border-ink/10 bg-cream/60 p-3.5">
+                <div key={idx} className="rounded-2xl border border-ink/10 bg-cream/60 p-3.5">
                   <div className="flex items-start justify-between gap-3 text-sm font-semibold text-ink">
                     <span>{item.label}</span>
                     <span className="shrink-0 font-mono text-pine">
@@ -308,7 +309,7 @@ export default function ResultDossier({
             </ul>
           </div>
 
-          <div className="rounded-2xl border border-ink/10 bg-paper p-5">
+          <div className="rounded-3xl border border-ink/10 bg-paper p-5">
             <div className="flex items-center gap-2">
               <ClipboardCheck className="h-4 w-4 text-pine" />
               <h3 className="text-[11px] font-semibold uppercase tracking-wider text-ink/50">Evidence checklist</h3>
@@ -325,7 +326,7 @@ export default function ResultDossier({
             </ul>
           </div>
 
-          <div className="rounded-2xl border border-ink/10 bg-paper p-5">
+          <div className="rounded-3xl border border-ink/10 bg-paper p-5">
             <div className="flex items-center gap-2">
               <ShieldCheck className="h-4 w-4 text-pine" />
               <h3 className="text-[11px] font-semibold uppercase tracking-wider text-ink/50">Escalation ladder</h3>

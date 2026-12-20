@@ -3,7 +3,7 @@ import type { RedactedTurn } from "@/lib/types";
 
 export default function TurnsMirror({ turns }: { turns: RedactedTurn[] }) {
   return (
-    <section className="rounded-2xl border border-ink/10 bg-paper p-5 sm:p-6">
+    <section className="rounded-3xl border border-ink/10 bg-paper p-5 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-ink/10 pb-4">
         <div>
           <div className="flex items-center gap-2">

@@ -54,7 +54,7 @@ export default function Hero({
               <>
                 <a
                   href={smsHref}
-                  className="inline-flex items-center gap-2.5 rounded-xl bg-lime px-5 py-3 text-sm font-semibold text-ink shadow-lg shadow-lime/10 transition hover:bg-lime/90"
+                  className="inline-flex min-h-12 items-center gap-2.5 rounded-full bg-lime px-5 py-3 text-sm font-semibold text-ink shadow-lg shadow-lime/10 transition hover:bg-lime/90"
                 >
                   <MessageSquare className="h-4 w-4" />
                   Text START on iMessage
@@ -62,7 +62,7 @@ export default function Hero({
                 </a>
                 <a
                   href="#check"
-                  className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/5 px-5 py-3 text-sm font-semibold text-cream transition hover:bg-white/10"
+                  className="inline-flex min-h-12 items-center gap-2 rounded-full border border-white/20 bg-white/5 px-5 py-3 text-sm font-semibold text-cream transition hover:bg-white/10"
                 >
                   Check my claim
                 </a>
@@ -71,13 +71,13 @@ export default function Hero({
               <>
                 <a
                   href="#check"
-                  className="inline-flex items-center gap-2.5 rounded-xl bg-lime px-5 py-3 text-sm font-semibold text-ink shadow-lg shadow-lime/10 transition hover:bg-lime/90"
+                  className="inline-flex min-h-12 items-center gap-2.5 rounded-full bg-lime px-5 py-3 text-sm font-semibold text-ink shadow-lg shadow-lime/10 transition hover:bg-lime/90"
                 >
                   Check my claim
                 </a>
                 <a
                   href="#how"
-                  className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/5 px-5 py-3 text-sm font-semibold text-cream transition hover:bg-white/10"
+                  className="inline-flex min-h-12 items-center gap-2 rounded-full border border-white/20 bg-white/5 px-5 py-3 text-sm font-semibold text-cream transition hover:bg-white/10"
                 >
                   See how it works
                 </a>
@@ -112,7 +112,7 @@ export default function Hero({
             Nebius live · 412 ms
           </div>
 
-          <div className="rotate-1 rounded-2xl border border-ink/10 bg-paper p-6 text-ink shadow-2xl shadow-black/40 transition hover:rotate-0">
+          <div className="rotate-1 rounded-3xl border border-ink/10 bg-paper p-6 text-ink shadow-2xl shadow-black/40 transition hover:rotate-0">
             <div className="flex items-center justify-between">
               <span className="font-mono text-[11px] uppercase tracking-wider text-ink/50">Verified payout</span>
               <span className="inline-flex items-center gap-1 rounded-full bg-pine/10 px-2 py-0.5 text-[11px] font-semibold text-pine">
@@ -137,18 +137,18 @@ export default function Hero({
               </div>
               <div className="flex items-center justify-between gap-2">
                 <span className="text-ink/60">Airline voucher offered</span>
-                <span className="font-mono font-semibold text-pine">Rejected — cash required</span>
+                <span className="font-mono font-semibold text-pine">Rejected - cash required</span>
               </div>
             </div>
 
-            <div className="mt-4 flex items-center gap-2 rounded-xl bg-ink px-3 py-2.5 text-xs text-cream">
+            <div className="mt-4 flex items-center gap-2 rounded-2xl bg-ink px-3 py-2.5 text-xs text-cream">
               <FileText className="h-3.5 w-3.5 text-lime" />
               PDF demand packet ready
               <span className="ml-auto font-mono text-[10px] text-cream/50">CS-261219-4A2F</span>
             </div>
           </div>
 
-          <div className="absolute -bottom-5 left-0 z-10 inline-flex -rotate-2 items-center gap-1.5 rounded-full rounded-xl border border-white/15 bg-ink-soft px-3 py-1.5 font-mono text-[11px] text-cream/80 shadow-lg">
+          <div className="absolute -bottom-5 left-0 z-10 inline-flex -rotate-2 items-center gap-1.5 rounded-full border border-white/15 bg-ink-soft px-3 py-1.5 font-mono text-[11px] text-cream/80 shadow-lg">
             <Terminal className="h-3 w-3 text-lime" />
             Luxor sandbox · digest 26f0c1bff17ed57c
           </div>

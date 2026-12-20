@@ -20,7 +20,7 @@ function createInitialStore(): ClaimShotStore {
         senderHash: "u_9a41c2e7f01b8d34e5a10c2b",
         userText: "[Sample] BA117 LHR to JFK delayed 4.5 hours due to crew scheduling on 2026-12-19",
         assistantText:
-          "ClaimShot: Eligible for £520 under UK261 (5,541 km, 4.5h delay). Reject vouchers—cash is legally required. PDF packet & BA portal ready.",
+          "ClaimShot: Eligible for £520 under UK261 (5,541 km, 4.5h delay). Reject vouchers-cash is legally required. PDF packet & BA portal ready.",
         payoutDisplay: "£520",
         latencyMs: 840,
       },

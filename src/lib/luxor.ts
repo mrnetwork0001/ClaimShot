@@ -4,7 +4,7 @@ import type { ExtractedClaim, LuxorExecutionProof, StatutoryResult } from "./typ
  * Runs deterministic statutory verification inside a real Luxor Agent Cloud microVM
  * when LUXOR_API_KEY is configured, with a strict timeout guard so Linq replies stay <15s.
  * Falls back cleanly to local deterministic execution when running without LUXOR_API_KEY
- * (clearly labeled as "local-fallback" — never faking a sandbox run).
+ * (clearly labeled as "local-fallback" - never faking a sandbox run).
  */
 export async function runLuxorStatutoryVerification(
   claim: ExtractedClaim,
@@ -90,7 +90,7 @@ export async function runLuxorStatutoryVerification(
       durationMs: Math.max(1, Date.now() - started),
       verifiedDigest: statutory.verificationDigest,
       stdoutPreview: `fallback_ok payout=${statutory.payoutDisplay} digest=${statutory.verificationDigest}`,
-      note: `Luxor microVM fallback (${msg}) — deterministic rules verified locally.`,
+      note: `Luxor microVM fallback (${msg}) - deterministic rules verified locally.`,
     };
   } finally {
     if (closeSession) {

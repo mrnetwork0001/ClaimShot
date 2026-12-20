@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import BottomTabs from "@/components/BottomTabs";
 import Header from "@/components/Header";
 import Hero from "@/components/Hero";
 import { Faq, Footer, HowItWorks, RecoveryCards } from "@/components/Landing";
@@ -171,7 +172,7 @@ export default function ClaimShotApp({
   };
 
   return (
-    <div className="min-h-screen bg-cream text-ink">
+    <div className="pb-tabbar min-h-screen bg-cream text-ink md:pb-0">
       <Header smsHref={smsHref} />
       <main>
         <Hero smsHref={smsHref} linqPhoneE164={linqPhoneE164} onQuickSample={handlePickSample} />
@@ -209,9 +210,9 @@ export default function ClaimShotApp({
           )}
         </div>
 
-        <HowItWorks />
+        <HowItWorks phone={linqPhoneE164} />
 
-        <section className="bg-cream py-8 sm:py-10">
+        <section id="turns" className="scroll-mt-16 bg-cream py-8 sm:py-10">
           <div className="mx-auto max-w-7xl px-2 sm:px-3">
             <TurnsMirror turns={turns} />
           </div>
@@ -220,6 +221,7 @@ export default function ClaimShotApp({
         <Faq />
       </main>
       <Footer />
+      <BottomTabs hasResult={Boolean(record)} />
     </div>
   );
 }

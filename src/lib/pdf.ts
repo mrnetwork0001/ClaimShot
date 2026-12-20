@@ -5,7 +5,7 @@ function sanitizePdfText(input: string): string {
   // Standard PDF WinAnsi fonts don't support arrows/special Unicode glyphs cleanly
   return input
     .replace(/→/g, "->")
-    .replace(/—/g, "--")
+    .replace(/-/g, "--")
     .replace(/–/g, "-")
     .replace(/“|”/g, '"')
     .replace(/‘|’/g, "'")
